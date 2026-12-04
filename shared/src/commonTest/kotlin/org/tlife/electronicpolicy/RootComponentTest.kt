@@ -1,0 +1,257 @@
+package org.tlife.electronicpolicy
+
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.backhandler.BackDispatcher
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.resume
+import com.arkivanov.essenty.lifecycle.stop
+import com.arkivanov.essenty.statekeeper.SerializableContainer
+import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import org.koin.core.Koin
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.common.dispatcher.DispatcherProvider
+import org.tlife.electronicpolicy.core.common.log.AppLogger
+import org.tlife.electronicpolicy.core.common.log.NoOpLogger
+import org.tlife.electronicpolicy.core.database.SqlDriverFactory
+import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
+import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
+import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
+import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
+import org.tlife.electronicpolicy.core.security.storage.SecureStorage
+import org.tlife.electronicpolicy.core.security.token.AuthTokens
+import org.tlife.electronicpolicy.core.security.token.TokenStore
+import org.tlife.electronicpolicy.core.testing.FakeBiometricAuthenticator
+import org.tlife.electronicpolicy.core.testing.FakeSecureStorage
+import org.tlife.electronicpolicy.core.testing.TestDispatcherProvider
+import org.tlife.electronicpolicy.core.testing.runStoreTest
+import org.tlife.electronicpolicy.di.appModules
+import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupStore
+import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupStore
+import org.tlife.electronicpolicy.root.PlaceholderKind
+import org.tlife.electronicpolicy.root.RootComponent
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+/**
+ * Root navigation against the real Koin graph (platform services faked):
+ * - a restored stack (configuration change / process death) creates its children inside the RootComponent
+ *   constructor; this crashed when the nav contracts were declared after `stack`;
+ * - the 05b face / fingerprint offer after the PIN: Back, configuration change, process death, auto-lock.
+ */
+class RootComponentTest {
+    private val config = AppConfig(isDebug = true, useMockBackend = true, baseUrl = "https://api.example.invalid/")
+
+    private class MutableClock(var now: Instant = Instant.fromEpochSeconds(1_800_000_000)) : Clock {
+        override fun now(): Instant = now
+    }
+
+    // Shared by every graph of one test, so a second graph sees the same "device" (process death).
+    private val storage = FakeSecureStorage()
+    private val clock = MutableClock()
+    private val biometric = FakeBiometricAuthenticator()
+    private var gate: CompletableDeferred<Unit>? = null
+
+    private val platformFakes =
+        module {
+            single<DispatcherProvider> { TestDispatcherProvider() }
+            single<AppLogger> { NoOpLogger } // android.util.Log does not exist on the JVM host
+            // While a gate is set, every secure-storage read waits on it (keeps restore() from resolving).
+            single<SecureStorage> {
+                object : SecureStorage by storage {
+                    override suspend fun get(key: String): String? {
+                        gate?.await()
+                        return storage.get(key)
+                    }
+                }
+            }
+            single<BiometricAuthenticator> { biometric }
+            single<SqlDriverFactory> { UnopenedDriverFactory }
+            single {
+                SessionManager(
+                    tokens = get(),
+                    pinStore = get(),
+                    biometricPreference = get(),
+                    userData = get(),
+                    clock = clock,
+                    lockAfter = config.lockAfter,
+                )
+            }
+        }
+
+    private class Harness(
+        val root: RootComponent,
+        val stateKeeper: StateKeeperDispatcher,
+        val lifecycle: LifecycleRegistry,
+        val back: BackDispatcher,
+    ) {
+        val active: RootComponent.Child get() = root.stack.value.active.instance
+    }
+
+    private fun Koin.newRoot(savedState: SerializableContainer?): Harness {
+        val lifecycle = LifecycleRegistry()
+        val stateKeeper = StateKeeperDispatcher(savedState)
+        val back = BackDispatcher()
+        val root =
+            RootComponent(
+                componentContext =
+                    DefaultComponentContext(lifecycle = lifecycle, stateKeeper = stateKeeper, backHandler = back),
+                session = get(),
+                authFactory = get(),
+                consentFactory = get(),
+                isDebug = true,
+            )
+        lifecycle.resume()
+        return Harness(root, stateKeeper, lifecycle, back)
+    }
+
+    /**
+     * Runs [block] against a fresh graph and closes it. Koin keeps `single` instances inside the (global)
+     * module objects, so a graph left open would leak its singletons into the next one; closing it also
+     * makes a second graph a faithful "new process".
+     */
+    private inline fun <T> withGraph(block: (Koin) -> T): T {
+        val app =
+            koinApplication {
+                allowOverride(true)
+                modules(appModules(config) + platformFakes)
+            }
+        try {
+            return block(app.koin)
+        } finally {
+            app.close()
+        }
+    }
+
+    /** OTP verified (tokens saved) -> PIN setup -> "135790" twice. */
+    private suspend fun TestScope.setPin(koin: Koin): Harness {
+        koin.get<TokenStore>().save(AuthTokens("access", "refresh"))
+        koin.get<SessionManager>().onRegistered()
+        val harness = koin.newRoot(savedState = null)
+        advanceUntilIdle()
+        val pin = assertIs<RootComponent.Child.PinSetup>(harness.active)
+        repeat(2) { "135790".forEach { pin.component.onIntent(PinSetupStore.Intent.EnterDigit(it - '0')) } }
+        advanceUntilIdle()
+        return harness
+    }
+
+    private suspend fun TestScope.reachBiometricOffer(koin: Koin): Harness =
+        setPin(koin).also { assertIs<RootComponent.Child.BiometricSetup>(it.active) }
+
+    private fun assertPlaceholder(kind: PlaceholderKind, child: RootComponent.Child) =
+        assertEquals(kind, assertIs<RootComponent.Child.Placeholder>(child).kind)
+
+    @Test
+    fun restoredStackIsRecreatedWithoutCrashing() =
+        runStoreTest {
+            withGraph { koin -> restoreOnboardingStack(koin) }
+        }
+
+    private suspend fun TestScope.restoreOnboardingStack(koin: Koin) {
+        val first = koin.newRoot(savedState = null)
+        advanceUntilIdle()
+        val welcome = assertIs<RootComponent.Child.Welcome>(first.active)
+
+        welcome.component.onStart()
+        assertIs<RootComponent.Child.Consent>(first.active)
+
+        // Recreate from the saved state, as after rotation or a theme / locale change.
+        val restored = koin.newRoot(savedState = first.stateKeeper.save())
+        assertIs<RootComponent.Child.Consent>(restored.active)
+        advanceUntilIdle()
+        // Still not registered, so the restored onboarding stack is kept.
+        assertIs<RootComponent.Child.Consent>(restored.active)
+    }
+
+    @Test
+    fun pinWithoutBiometricsGoesStraightToMain() =
+        runStoreTest {
+            biometric.availability = BiometricAvailability.NotEnrolled
+            withGraph { koin -> assertPlaceholder(PlaceholderKind.Main, setPin(koin).active) }
+        }
+
+    @Test
+    fun biometricOfferOpensWithTheSessionAlreadyActive() =
+        runStoreTest {
+            withGraph { koin ->
+                reachBiometricOffer(koin)
+                assertEquals(SessionState.Active, koin.get<SessionManager>().state.value)
+            }
+        }
+
+    @Test
+    fun backOnTheBiometricOfferMeansLater() =
+        runStoreTest {
+            withGraph { koin ->
+                val harness = reachBiometricOffer(koin)
+                assertTrue(harness.back.back(), "05b handles Back itself instead of closing the app")
+                advanceUntilIdle()
+                assertPlaceholder(PlaceholderKind.Main, harness.active)
+                assertEquals(0, biometric.prompts)
+            }
+        }
+
+    @Test
+    fun configurationChangeKeepsTheBiometricOffer() =
+        runStoreTest {
+            withGraph { koin ->
+                val first = reachBiometricOffer(koin)
+                val restored = koin.newRoot(savedState = first.stateKeeper.save())
+                advanceUntilIdle()
+                assertIs<RootComponent.Child.BiometricSetup>(restored.active)
+            }
+        }
+
+    @Test
+    fun processDeathOnTheBiometricOfferUnlocksInstead() =
+        runStoreTest {
+            val saved = withGraph { koin -> reachBiometricOffer(koin).stateKeeper.save() }
+            // New process: a new graph (SessionManager starts Initializing) over the same device storage.
+            withGraph { koin ->
+                val restored = koin.newRoot(savedState = saved)
+                advanceUntilIdle()
+                assertPlaceholder(PlaceholderKind.Unlock, restored.active)
+            }
+        }
+
+    @Test
+    fun longBackgroundOnTheBiometricOfferLocks() =
+        runStoreTest {
+            withGraph { koin ->
+                val harness = reachBiometricOffer(koin)
+                harness.lifecycle.stop()
+                clock.now += config.lockAfter + 1.minutes
+                harness.lifecycle.resume()
+                advanceUntilIdle()
+                assertPlaceholder(PlaceholderKind.Unlock, harness.active)
+            }
+        }
+
+    @Test
+    fun tapOnARestoredBiometricOfferBeforeLaunchResolvesNeverShowsMain() =
+        runStoreTest {
+            val saved = withGraph { koin -> reachBiometricOffer(koin).stateKeeper.save() }
+            val hold = CompletableDeferred<Unit>().also { gate = it }
+            withGraph { koin ->
+                val restored = koin.newRoot(savedState = saved)
+                runCurrent() // restore() waits on the gate; the restored 05b is already interactive
+                val offer = assertIs<RootComponent.Child.BiometricSetup>(restored.active)
+                offer.component.onIntent(BiometricSetupStore.Intent.Later)
+                runCurrent()
+                assertIs<RootComponent.Child.BiometricSetup>(restored.active, "Main must not flash before Unlock")
+                hold.complete(Unit)
+                advanceUntilIdle()
+                assertPlaceholder(PlaceholderKind.Unlock, restored.active)
+            }
+        }
+}

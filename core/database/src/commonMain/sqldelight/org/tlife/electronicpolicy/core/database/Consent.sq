@@ -1,0 +1,17 @@
+-- Accepted T&C / privacy documents. One row per document id: the latest accepted version.
+CREATE TABLE consent_acceptance (
+    doc_id TEXT NOT NULL PRIMARY KEY,
+    version TEXT NOT NULL,
+    accepted_at INTEGER NOT NULL
+);
+
+selectAll:
+SELECT doc_id, version, accepted_at
+FROM consent_acceptance;
+
+upsert:
+INSERT OR REPLACE INTO consent_acceptance(doc_id, version, accepted_at)
+VALUES (?, ?, ?);
+
+deleteAll:
+DELETE FROM consent_acceptance;

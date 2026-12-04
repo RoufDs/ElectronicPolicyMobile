@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App / common -->
+    <string name="app_name">T Life</string>
+    <string name="app_logo_mark">T</string>
+    <string name="app_logo_description">T Life logo</string>
+    <string name="action_back">Back</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="state_loading">Loading</string>
+    <string name="step_progress">Step %1$d of %2$d</string>
+    <string name="field_required_mark">*</string>
+    <string name="field_required_description">Required</string>
+    <string name="error_reference">Reference: %1$s</string>
+
+    <!-- Generic errors (AppError) -->
+    <string name="error_no_internet">No internet connection. Check your connection and try again.</string>
+    <string name="error_timeout">The service is taking too long. Please try again.</string>
+    <string name="error_attempt_exceeded">Too many attempts. Please try again later.</string>
+    <string name="error_server">Something went wrong on our side. Please try again.</string>
+    <string name="error_not_retryable">This request cannot be completed. Please contact the Call Center and quote the reference.</string>
+    <string name="error_session_expired">Your session has expired. Please verify your identity again.</string>
+    <string name="error_storage">Could not save data on this device. Please try again.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_biometric_failed">Verification failed</string>
+    <string name="error_biometric_lockout">Too many failed attempts. Please try again later.</string>
+    <string name="error_biometric_unavailable">Face or fingerprint scan is not available on this device</string>
+
+    <!-- 01 Welcome -->
+    <string name="welcome_title">Welcome to T Life</string>
+    <string name="welcome_subtitle">View policies, file claims and track their status in one app</string>
+    <string name="welcome_feature_policies">See the coverage of every policy</string>
+    <string name="welcome_feature_claims">File claims online with documents attached</string>
+    <string name="welcome_feature_notifications">Get notified when a claim status changes</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_contact">Contact us</string>
+
+    <!-- 02 Consent -->
+    <string name="consent_title">Terms and conditions</string>
+    <string name="consent_counter">Document %1$d of %2$d · Read to the end to accept</string>
+    <string name="consent_tab_label">%1$d. %2$s</string>
+    <string name="consent_read_to_end_hint">Scroll to the end before you can accept</string>
+    <string name="consent_accept_next">Accept and go to the next document</string>
+    <string name="consent_accept_last">Accept</string>
+    <string name="consent_error_load">Could not load the terms</string>
+    <string name="consent_doc_app_usage_short">App usage</string>
+    <string name="consent_doc_app_usage_title">T Life app terms of use</string>
+    <string name="consent_doc_app_usage_meta">Version 2 · Effective 1 Nov 2026</string>
+    <string name="consent_doc_app_usage_body">[Final legal text from the legal team]\n\n1. Keep your PIN and OTP secret.\n\n2. Transactions made in the app are valid under the Electronic Transactions Act.\n\n3. The company collects and uses personal data according to its privacy notice.</string>
+    <string name="consent_doc_app_usage_checkbox">I have read and accept the app terms of use</string>
+    <string name="consent_doc_claim_short">Claims</string>
+    <string name="consent_doc_claim_title">Terms for filing claims in T Life</string>
+    <string name="consent_doc_claim_meta">Version 1 · Effective 1 Nov 2026</string>
+    <string name="consent_doc_claim_body">[Final legal text from the legal team]</string>
+    <string name="consent_doc_claim_checkbox">I have read and accept the claim filing terms</string>
+
+    <!-- 03 Register -->
+    <string name="register_title">Verify your identity</string>
+    <string name="register_heading">Enter the insured person details</string>
+    <string name="register_subtitle">We check that you are a T Life customer, then send an OTP to your mobile</string>
+    <string name="register_citizen_id_label">Citizen ID number</string>
+    <string name="register_citizen_id_helper">13 digits, as on your ID card</string>
+    <string name="register_mobile_label">Mobile number</string>
+    <string name="register_mobile_helper">The number you gave when you bought the policy</string>
+    <string name="register_info">If your number does not match our records, please contact the Call Center to update it first.</string>
+    <string name="register_request_otp">Request OTP</string>
+    <string name="register_error_citizen_id_length">Enter all 13 digits of your citizen ID</string>
+    <string name="register_error_citizen_id_invalid">This citizen ID number is not valid</string>
+    <string name="register_error_mobile_invalid">Enter a 10-digit mobile number starting with 06, 08 or 09</string>
+    <string name="register_error_customer_not_found">No customer matches this citizen ID and mobile number</string>
+
+    <!-- 04 OTP -->
+    <string name="otp_title">Enter OTP</string>
+    <string name="otp_sent_to">Code sent to %1$s</string>
+    <string name="otp_reference">Ref %1$s · valid for %2$d minutes</string>
+    <string name="otp_field_description">6-digit OTP</string>
+    <string name="otp_digit_description">Digit %1$d</string>
+    <string name="otp_resend_countdown">Did not get the code? Request a new one in %1$s</string>
+    <string name="otp_resend">Resend code</string>
+    <string name="otp_resent">A new code has been sent</string>
+    <string name="otp_confirm">Confirm</string>
+    <string name="otp_error_invalid">That code is incorrect. Please try again.</string>
+    <string name="otp_error_expired">This code has expired. Please request a new one.</string>
+    <string name="otp_session_missing">Your OTP request has ended. Please enter your details again.</string>
+    <string name="otp_back_to_register">Back to details</string>
+
+    <!-- 05 PIN / Face -->
+    <string name="pin_title">Set PIN</string>
+    <string name="pin_heading_enter">Set a 6-digit PIN</string>
+    <string name="pin_heading_confirm">Enter your PIN again</string>
+    <string name="pin_rule">You will use it every time you open the app. No sequences or repeated digits.</string>
+    <string name="pin_progress_description">%1$d of %2$d digits entered</string>
+    <string name="pin_face_button">Use face scan</string>
+    <string name="pin_delete">Delete</string>
+    <string name="pin_error_weak">Your PIN cannot be a sequence or the same digit repeated</string>
+    <string name="pin_error_mismatch">The PINs did not match. Please set it again.</string>
+    <string name="biometric_prompt_title">Verify your identity</string>
+    <string name="biometric_prompt_subtitle">Use your face or fingerprint instead of your PIN when you open T Life</string>
+
+    <!-- 05b Face / fingerprint offer (after the PIN is saved) -->
+    <string name="biometric_setup_pin_done">PIN set</string>
+    <string name="biometric_setup_title">Turn on face or fingerprint unlock?</string>
+    <string name="biometric_setup_subtitle">Open the app faster without entering your PIN every time</string>
+    <string name="biometric_setup_benefit_fast">Unlock the app and verify yourself in seconds</string>
+    <string name="biometric_setup_benefit_private">Your face and fingerprint data stay on your device and are never sent to T Life</string>
+    <string name="biometric_setup_benefit_fallback">You can always use your PIN if a scan fails</string>
+    <string name="biometric_setup_enable">Turn on</string>
+    <string name="biometric_setup_later">Not now</string>
+    <string name="biometric_setup_footnote">Change this anytime in Account › Face/fingerprint scan</string>
+
+    <!-- Placeholders (screens outside section 1) -->
+    <string name="placeholder_main_title">Home</string>
+    <string name="placeholder_unlock_title">Unlock</string>
+    <string name="placeholder_contact_title">Contact us</string>
+    <string name="placeholder_body">This screen is under construction</string>
+    <string name="placeholder_continue_debug">Continue (debug)</string>
+    <string name="placeholder_reset_debug">Clear data and start over (debug)</string>
+</resources>

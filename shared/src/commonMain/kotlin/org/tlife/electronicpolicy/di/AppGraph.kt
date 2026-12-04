@@ -1,0 +1,50 @@
+package org.tlife.electronicpolicy.di
+
+import org.koin.core.KoinApplication
+import org.koin.core.context.startKoin
+import org.koin.core.module.Module
+import org.koin.dsl.KoinAppDeclaration
+import org.koin.dsl.module
+import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.common.dispatcher.DefaultDispatcherProvider
+import org.tlife.electronicpolicy.core.common.dispatcher.DispatcherProvider
+import org.tlife.electronicpolicy.core.common.log.AppLogger
+import org.tlife.electronicpolicy.core.common.log.PlatformLogger
+import org.tlife.electronicpolicy.core.database.di.databaseModule
+import org.tlife.electronicpolicy.core.featureflag.FeatureFlagProvider
+import org.tlife.electronicpolicy.core.featureflag.StaticFeatureFlagProvider
+import org.tlife.electronicpolicy.core.lifecycle.di.lifecycleModule
+import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
+import org.tlife.electronicpolicy.core.mvi.di.mviModule
+import org.tlife.electronicpolicy.core.network.SessionExpiryListener
+import org.tlife.electronicpolicy.core.network.di.networkModule
+import org.tlife.electronicpolicy.core.security.di.securityModule
+import org.tlife.electronicpolicy.feature.auth.di.authModule
+import org.tlife.electronicpolicy.feature.consent.di.consentModule
+
+/** The single place where every core and feature module is assembled (the "composeApp" role). */
+fun appModules(config: AppConfig): List<Module> =
+    listOf(
+        module {
+            single { config }
+            single<DispatcherProvider> { DefaultDispatcherProvider }
+            single<AppLogger> { PlatformLogger(debugEnabled = config.isDebug) }
+            single<FeatureFlagProvider> { StaticFeatureFlagProvider() }
+            // A rejected refresh token ends the session; RootComponent then routes back to registration.
+            single<SessionExpiryListener> { SessionExpiryListener { get<SessionManager>().endSession() } }
+        },
+        securityModule,
+        databaseModule,
+        lifecycleModule,
+        networkModule,
+        mviModule,
+        consentModule,
+        authModule,
+    )
+
+/** Called exactly once per process: Application.onCreate on Android, app scope on iOS. */
+fun initKoin(config: AppConfig, platformDeclaration: KoinAppDeclaration = {}): KoinApplication =
+    startKoin {
+        platformDeclaration()
+        modules(appModules(config))
+    }

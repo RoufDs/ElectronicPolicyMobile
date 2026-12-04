@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default locale: Thai. English lives in values-en. Every user-visible string of the app is here. -->
+<resources>
+    <!-- App / common -->
+    <string name="app_name">T Life</string>
+    <string name="app_logo_mark">T</string>
+    <string name="app_logo_description">โลโก้ T Life</string>
+    <string name="action_back">ย้อนกลับ</string>
+    <string name="action_retry">ลองใหม่</string>
+    <string name="action_cancel">ยกเลิก</string>
+    <string name="state_loading">กำลังโหลด</string>
+    <string name="step_progress">ขั้นตอนที่ %1$d จาก %2$d</string>
+    <string name="field_required_mark">*</string>
+    <string name="field_required_description">จำเป็นต้องกรอก</string>
+    <string name="error_reference">รหัสอ้างอิง: %1$s</string>
+
+    <!-- Generic errors (AppError) -->
+    <string name="error_no_internet">ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาตรวจสอบแล้วลองใหม่</string>
+    <string name="error_timeout">ระบบตอบสนองช้า กรุณาลองใหม่อีกครั้ง</string>
+    <string name="error_attempt_exceeded">ทำรายการเกินจำนวนครั้งที่กำหนด กรุณาลองใหม่ภายหลัง</string>
+    <string name="error_server">ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง</string>
+    <string name="error_not_retryable">ไม่สามารถทำรายการนี้ได้ กรุณาติดต่อ Call Center และแจ้งรหัสอ้างอิง</string>
+    <string name="error_session_expired">เซสชันหมดอายุ กรุณายืนยันตัวตนอีกครั้ง</string>
+    <string name="error_storage">บันทึกข้อมูลในเครื่องไม่สำเร็จ กรุณาลองใหม่</string>
+    <string name="error_unknown">เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง</string>
+    <string name="error_biometric_failed">ยืนยันตัวตนไม่สำเร็จ</string>
+    <string name="error_biometric_lockout">ลองผิดหลายครั้ง กรุณาลองใหม่ภายหลัง</string>
+    <string name="error_biometric_unavailable">เครื่องนี้ใช้การสแกนใบหน้าหรือลายนิ้วมือไม่ได้</string>
+
+    <!-- 01 Welcome -->
+    <string name="welcome_title">ยินดีต้อนรับสู่ T Life</string>
+    <string name="welcome_subtitle">ดูกรมธรรม์ แจ้งเคลม และติดตามสถานะได้ในแอปเดียว</string>
+    <string name="welcome_feature_policies">ดูความคุ้มครองทุกกรมธรรม์</string>
+    <string name="welcome_feature_claims">แจ้งเคลมออนไลน์ พร้อมแนบเอกสาร</string>
+    <string name="welcome_feature_notifications">รับแจ้งเตือนเมื่อสถานะเคลมเปลี่ยน</string>
+    <string name="welcome_start">เริ่มใช้งาน</string>
+    <string name="welcome_contact">ติดต่อเรา</string>
+
+    <!-- 02 Consent -->
+    <string name="consent_title">ข้อตกลงและเงื่อนไข</string>
+    <string name="consent_counter">ฉบับที่ %1$d จาก %2$d · อ่านให้จบเพื่อยอมรับ</string>
+    <string name="consent_tab_label">%1$d. %2$s</string>
+    <string name="consent_read_to_end_hint">เลื่อนอ่านให้จบก่อน จึงจะยอมรับได้</string>
+    <string name="consent_accept_next">ยอมรับและไปฉบับถัดไป</string>
+    <string name="consent_accept_last">ยอมรับ</string>
+    <string name="consent_error_load">โหลดข้อตกลงไม่สำเร็จ</string>
+    <string name="consent_doc_app_usage_short">การใช้แอป</string>
+    <string name="consent_doc_app_usage_title">เงื่อนไขการใช้งานแอป T Life</string>
+    <string name="consent_doc_app_usage_meta">ฉบับที่ 2 · มีผล 1 พ.ย. 2569</string>
+    <string name="consent_doc_app_usage_body">[เนื้อหาข้อตกลงจริงจากฝ่ายกฎหมาย]\n\nข้อ 1. ผู้ใช้ต้องเก็บรหัส PIN และ OTP เป็นความลับ\n\nข้อ 2. ธุรกรรมที่ทำผ่านแอปมีผลตามกฎหมายว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์\n\nข้อ 3. บริษัทเก็บและใช้ข้อมูลส่วนบุคคลตามประกาศความเป็นส่วนตัว</string>
+    <string name="consent_doc_app_usage_checkbox">ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการใช้งานแอป</string>
+    <string name="consent_doc_claim_short">การแจ้งเคลม</string>
+    <string name="consent_doc_claim_title">เงื่อนไขการแจ้งเคลมผ่านแอป T Life</string>
+    <string name="consent_doc_claim_meta">ฉบับที่ 1 · มีผล 1 พ.ย. 2569</string>
+    <string name="consent_doc_claim_body">[เนื้อหาข้อตกลงจริงจากฝ่ายกฎหมาย]</string>
+    <string name="consent_doc_claim_checkbox">ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการแจ้งเคลม</string>
+
+    <!-- 03 Register -->
+    <string name="register_title">ยืนยันตัวตน</string>
+    <string name="register_heading">กรอกข้อมูลผู้เอาประกัน</string>
+    <string name="register_subtitle">ระบบจะตรวจว่าเป็นลูกค้า T Life แล้วส่ง OTP ไปที่เบอร์มือถือ</string>
+    <string name="register_citizen_id_label">เลขบัตรประชาชน</string>
+    <string name="register_citizen_id_helper">13 หลัก ตามบัตรประชาชน</string>
+    <string name="register_mobile_label">เบอร์มือถือ</string>
+    <string name="register_mobile_helper">ใช้เบอร์ที่ให้ไว้ตอนซื้อประกัน</string>
+    <string name="register_info">ถ้าเบอร์ไม่ตรงกับในระบบ กรุณาติดต่อ Call Center เพื่อแก้ไขข้อมูลก่อน</string>
+    <string name="register_request_otp">ขอรหัส OTP</string>
+    <string name="register_error_citizen_id_length">กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก</string>
+    <string name="register_error_citizen_id_invalid">เลขบัตรประชาชนไม่ถูกต้อง</string>
+    <string name="register_error_mobile_invalid">กรุณากรอกเบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 06, 08 หรือ 09</string>
+    <string name="register_error_customer_not_found">ไม่พบข้อมูลลูกค้าที่ตรงกับเลขบัตรและเบอร์มือถือนี้</string>
+
+    <!-- 04 OTP -->
+    <string name="otp_title">กรอกรหัส OTP</string>
+    <string name="otp_sent_to">ส่งรหัสไปที่ %1$s</string>
+    <string name="otp_reference">รหัสอ้างอิง %1$s · ใช้ได้ภายใน %2$d นาที</string>
+    <string name="otp_field_description">รหัส OTP 6 หลัก</string>
+    <string name="otp_digit_description">หลักที่ %1$d</string>
+    <string name="otp_resend_countdown">ไม่ได้รับรหัส? ขอรหัสใหม่ได้ใน %1$s</string>
+    <string name="otp_resend">ส่งรหัสอีกครั้ง</string>
+    <string name="otp_resent">ส่งรหัสใหม่แล้ว</string>
+    <string name="otp_confirm">ยืนยัน</string>
+    <string name="otp_error_invalid">รหัส OTP ไม่ถูกต้อง กรุณาลองอีกครั้ง</string>
+    <string name="otp_error_expired">รหัส OTP หมดอายุแล้ว กรุณาขอรหัสใหม่</string>
+    <string name="otp_session_missing">คำขอรหัส OTP สิ้นสุดแล้ว กรุณากรอกข้อมูลอีกครั้ง</string>
+    <string name="otp_back_to_register">กลับไปกรอกข้อมูล</string>
+
+    <!-- 05 PIN / Face -->
+    <string name="pin_title">ตั้งรหัส PIN</string>
+    <string name="pin_heading_enter">ตั้งรหัส PIN 6 หลัก</string>
+    <string name="pin_heading_confirm">ยืนยันรหัส PIN อีกครั้ง</string>
+    <string name="pin_rule">ใช้ทุกครั้งที่เปิดแอป ห้ามเป็นเลขเรียงหรือซ้ำกัน</string>
+    <string name="pin_progress_description">กรอกแล้ว %1$d จาก %2$d หลัก</string>
+    <string name="pin_face_button">ใช้สแกนใบหน้า</string>
+    <string name="pin_delete">ลบ</string>
+    <string name="pin_error_weak">รหัส PIN ห้ามเป็นเลขเรียงหรือเลขเดียวกันทั้งหมด</string>
+    <string name="pin_error_mismatch">รหัส PIN ไม่ตรงกัน กรุณาตั้งใหม่</string>
+    <string name="biometric_prompt_title">ยืนยันตัวตน</string>
+    <string name="biometric_prompt_subtitle">ใช้ใบหน้าหรือลายนิ้วมือแทนการกรอก PIN เมื่อเปิดแอป T Life</string>
+
+    <!-- 05b Face / fingerprint offer (after the PIN is saved) -->
+    <string name="biometric_setup_pin_done">ตั้งรหัส PIN เรียบร้อย</string>
+    <string name="biometric_setup_title">เปิดใช้สแกนใบหน้าหรือลายนิ้วมือ?</string>
+    <string name="biometric_setup_subtitle">เข้าแอปได้เร็วขึ้นโดยไม่ต้องกรอก PIN ทุกครั้ง</string>
+    <string name="biometric_setup_benefit_fast">ปลดล็อกแอปและยืนยันตัวตนในไม่กี่วินาที</string>
+    <string name="biometric_setup_benefit_private">ข้อมูลใบหน้าและลายนิ้วมืออยู่ในเครื่องของคุณ ไม่ถูกส่งให้ T Life</string>
+    <string name="biometric_setup_benefit_fallback">ใช้ PIN ได้เสมอถ้าสแกนไม่ผ่าน</string>
+    <string name="biometric_setup_enable">เปิดใช้งาน</string>
+    <string name="biometric_setup_later">ไว้ทีหลัง</string>
+    <string name="biometric_setup_footnote">เปลี่ยนได้ทุกเมื่อที่ บัญชี › สแกนใบหน้า/ลายนิ้วมือ</string>
+
+    <!-- Placeholders (screens outside section 1) -->
+    <string name="placeholder_main_title">หน้าแรก</string>
+    <string name="placeholder_unlock_title">ปลดล็อกแอป</string>
+    <string name="placeholder_contact_title">ติดต่อเรา</string>
+    <string name="placeholder_body">หน้านี้อยู่ระหว่างพัฒนา</string>
+    <string name="placeholder_continue_debug">ไปต่อ (debug)</string>
+    <string name="placeholder_reset_debug">ล้างข้อมูลและเริ่มใหม่ (debug)</string>
+</resources>
