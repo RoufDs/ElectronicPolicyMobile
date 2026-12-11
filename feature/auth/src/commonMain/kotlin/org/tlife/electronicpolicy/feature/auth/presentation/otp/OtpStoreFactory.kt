@@ -14,8 +14,10 @@ import org.tlife.electronicpolicy.core.resources.Res
 import org.tlife.electronicpolicy.core.resources.otp_error_expired
 import org.tlife.electronicpolicy.core.resources.otp_error_invalid
 import org.tlife.electronicpolicy.core.resources.toErrorUi
+import org.tlife.electronicpolicy.feature.auth.domain.model.InMemoryRegistrationGuard
 import org.tlife.electronicpolicy.feature.auth.domain.model.OtpPolicy
 import org.tlife.electronicpolicy.feature.auth.domain.model.OtpSession
+import org.tlife.electronicpolicy.feature.auth.domain.model.RegistrationGuard
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.GetOtpSessionUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.ResendOtpUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.VerifyOtpUseCase
@@ -32,6 +34,7 @@ internal class OtpStoreFactory(
     private val getOtpSession: GetOtpSessionUseCase,
     private val verifyOtp: VerifyOtpUseCase,
     private val resendOtp: ResendOtpUseCase,
+    private val guard: RegistrationGuard = InMemoryRegistrationGuard(),
 ) {
     fun create(): OtpStore =
         object :
@@ -51,6 +54,7 @@ internal class OtpStoreFactory(
     private inner class ExecutorImpl :
         BaseExecutor<OtpStore.Intent, Action, OtpStore.State, OtpMsg, OtpStore.Label>(session, mainContext) {
         private var countdownJob: Job? = null
+        private var expiryJob: Job? = null
 
         override fun executeAction(action: Action) {
             when (action) {
@@ -102,6 +106,8 @@ internal class OtpStoreFactory(
             when {
                 error is AppError.AttemptExceeded -> {
                     countdownJob?.cancel()
+                    expiryJob?.cancel()
+                    scope.launch { guard.lock() }
                     dispatch(OtpMsg.Locked(error.toErrorUi()))
                 }
 
@@ -126,6 +132,7 @@ internal class OtpStoreFactory(
                 onStart = { dispatch(OtpMsg.Resending) },
                 onError = { error ->
                     if (error is AppError.AttemptExceeded) {
+                        scope.launch { guard.lock() }
                         dispatch(OtpMsg.Locked(error.toErrorUi()))
                     } else {
                         dispatch(OtpMsg.ResendFailed(error.toErrorUi()))
@@ -149,6 +156,21 @@ internal class OtpStoreFactory(
                 ),
             )
             startCountdown(otp.resendAvailableAt)
+            startExpiry(otp.expiresAt)
+        }
+
+        private fun startExpiry(expiresAt: Instant) {
+            expiryJob?.cancel()
+            expiryJob =
+                scope.launch {
+                    var left = secondsUntil(expiresAt)
+                    while (true) {
+                        dispatch(OtpMsg.ExpiryTick(formatCountdown(left)))
+                        if (left == 0) break
+                        delay(1.seconds)
+                        left = minOf(left - 1, secondsUntil(expiresAt)).coerceAtLeast(0)
+                    }
+                }
         }
 
         private fun startCountdown(resendAvailableAt: Instant) {

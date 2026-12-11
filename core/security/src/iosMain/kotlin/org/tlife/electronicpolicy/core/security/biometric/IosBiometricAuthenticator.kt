@@ -1,10 +1,17 @@
 package org.tlife.electronicpolicy.core.security.biometric
 
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.tlife.electronicpolicy.core.common.error.AppError
 import org.tlife.electronicpolicy.core.common.error.BiometricFailure
 import org.tlife.electronicpolicy.core.common.result.AppResult
+import platform.Foundation.NSError
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAErrorAppCancel
 import platform.LocalAuthentication.LAErrorBiometryLockout
@@ -16,15 +23,27 @@ import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthenticationWithBiometr
 import kotlin.coroutines.resume
 
 /** LocalAuthentication; Info.plist must contain NSFaceIDUsageDescription. */
-@OptIn(ExperimentalForeignApi::class)
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal class IosBiometricAuthenticator : BiometricAuthenticator {
     override suspend fun availability(): BiometricAvailability {
         val context = LAContext()
-        if (context.canEvaluatePolicy(LAPolicyDeviceOwnerAuthenticationWithBiometrics, error = null)) {
-            return BiometricAvailability.Available
+        return memScoped {
+            val error = alloc<ObjCObjectVar<NSError?>>()
+            when {
+                context.canEvaluatePolicy(LAPolicyDeviceOwnerAuthenticationWithBiometrics, error = error.ptr) -> {
+                    BiometricAvailability.Available
+                }
+
+                // Hardware is there but no face / fingerprint is registered: the user can fix it in Settings.
+                error.value?.code == LAErrorBiometryNotEnrolled -> {
+                    BiometricAvailability.NotEnrolled
+                }
+
+                else -> {
+                    BiometricAvailability.Unavailable
+                }
+            }
         }
-        // canEvaluatePolicy does not tell "not enrolled" apart without the NSError; treat both as unavailable.
-        return BiometricAvailability.Unavailable
     }
 
     override suspend fun authenticate(prompt: BiometricPromptText): AppResult<Unit> =

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -21,13 +22,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.tlife.electronicpolicy.core.designsystem.icon.TLifeIcons
 import org.tlife.electronicpolicy.core.designsystem.theme.TLifeSpacing
 import org.tlife.electronicpolicy.core.designsystem.theme.TLifeTheme
@@ -35,26 +43,10 @@ import org.tlife.electronicpolicy.core.designsystem.theme.TLifeTheme
 private const val DISABLED_ALPHA = 0.5f
 private const val ICON_TO_TILE = 0.56f
 
-/** Blue information box (e.g. "contact the Call Center if your number is wrong"). */
+/** V6 info box (e.g. "contact the Call Center if your number is wrong"). */
 @Composable
 fun InfoBanner(text: String, modifier: Modifier = Modifier) {
-    val colors = TLifeTheme.colors
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(colors.infoBackground, TLifeTheme.shapes.input)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(TLifeSpacing.sm),
-    ) {
-        Icon(
-            TLifeIcons.Info,
-            contentDescription = null,
-            tint = colors.info,
-            modifier = Modifier.size(18.dp).padding(top = 2.dp),
-        )
-        Text(text = text, style = TLifeTheme.typography.label, color = colors.info)
-    }
+    Alert(text = text, modifier = modifier, kind = AlertKind.Info)
 }
 
 /** Icon tile + text row on a card (Welcome feature list). */
@@ -123,7 +115,10 @@ fun SuccessBadge(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** A whole-row checkbox (the row is the touch target). */
+/**
+ * V6 checkbox row: no card, orange box, 14sp text aligned to the top of the box. The whole row is the touch target.
+ * [note] is appended in the muted colour (e.g. "(optional)").
+ */
 @Composable
 fun CheckboxRow(
     checked: Boolean,
@@ -131,20 +126,26 @@ fun CheckboxRow(
     text: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    note: String? = null,
+    annotated: AnnotatedString? = null,
 ) {
     val colors = TLifeTheme.colors
+    val label =
+        buildAnnotatedString {
+            if (annotated != null) append(annotated) else append(text)
+            if (note != null) {
+                append(' ')
+                withStyle(SpanStyle(color = colors.textMuted)) { append(note) }
+            }
+        }
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(TLifeTheme.shapes.input)
-                .background(colors.surface)
-                .border(1.dp, colors.line, TLifeTheme.shapes.input)
                 .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange)
                 .heightIn(min = TLifeSpacing.touchTarget)
-                .padding(horizontal = 4.dp, vertical = 4.dp)
                 .alpha(if (enabled) 1f else DISABLED_ALPHA),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Checkbox(
             checked = checked,
@@ -154,20 +155,20 @@ fun CheckboxRow(
                 CheckboxDefaults.colors(
                     checkedColor = colors.primary,
                     checkmarkColor = colors.onPrimary,
-                    uncheckedColor = colors.fieldLine,
-                    disabledUncheckedColor = colors.fieldLine,
+                    uncheckedColor = colors.textMuted,
+                    disabledUncheckedColor = colors.textMuted,
                 ),
         )
         Text(
-            text = text,
-            style = TLifeTheme.typography.body,
+            text = label,
+            style = TLifeTheme.typography.body.copy(fontSize = 14.sp, lineHeight = 20.sp),
             color = colors.text,
-            modifier = Modifier.padding(end = 8.dp),
+            modifier = Modifier.padding(top = 2.dp, end = 4.dp),
         )
     }
 }
 
-/** Pill tabs (e.g. one per consent document). Each tab is at least 44dp tall. */
+/** Equal-width tabs; now the V6 segmented control. */
 @Composable
 fun PillTabs(
     labels: List<String>,
@@ -175,32 +176,7 @@ fun PillTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = TLifeTheme.colors
-    Row(
-        modifier = modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(TLifeSpacing.sm),
-    ) {
-        labels.forEachIndexed { index, label ->
-            val selected = index == selectedIndex
-            Box(
-                modifier =
-                    Modifier
-                        .clip(TLifeTheme.shapes.pill)
-                        .background(if (selected) colors.primary else colors.surface)
-                        .border(1.dp, if (selected) colors.primary else colors.line, TLifeTheme.shapes.pill)
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) })
-                        .heightIn(min = TLifeSpacing.touchTarget)
-                        .padding(horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    style = TLifeTheme.typography.label,
-                    color = if (selected) colors.onPrimary else colors.text,
-                )
-            }
-        }
-    }
+    SegmentedControl(labels = labels, selectedIndex = selectedIndex, onSelect = onSelect, modifier = modifier)
 }
 
 /** Rounded-square brand mark. */
@@ -216,5 +192,35 @@ fun AppLogo(mark: String, description: String, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(text = mark, style = TLifeTheme.typography.logo, color = colors.onPrimary)
+    }
+}
+
+private const val ICON_CIRCLE_GLOW_ALPHA = 0.35f
+
+/**
+ * V6 hero icon: 84dp circle with the diagonal orange gradient, a soft orange glow and a white icon
+ * (lock on OTP, fingerprint on the biometric offer, check on "registration done").
+ */
+@Composable
+fun HeroIconCircle(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    size: Int = 84,
+    iconSize: Int = 34,
+) {
+    val colors = TLifeTheme.colors
+    val glow = colors.brand.copy(alpha = ICON_CIRCLE_GLOW_ALPHA)
+    Box(
+        modifier =
+            modifier
+                .shadow(14.dp, CircleShape, ambientColor = glow, spotColor = glow)
+                .size(size.dp)
+                .background(
+                    Brush.linearGradient(listOf(colors.gradStart, colors.gradMid, colors.gradEnd)),
+                    CircleShape,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.onHero, modifier = Modifier.size(iconSize.dp))
     }
 }

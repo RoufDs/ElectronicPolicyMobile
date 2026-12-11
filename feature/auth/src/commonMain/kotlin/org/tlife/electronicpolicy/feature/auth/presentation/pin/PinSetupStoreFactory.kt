@@ -10,7 +10,9 @@ import org.tlife.electronicpolicy.core.resources.Res
 import org.tlife.electronicpolicy.core.resources.pin_error_mismatch
 import org.tlife.electronicpolicy.core.resources.pin_error_weak
 import org.tlife.electronicpolicy.core.resources.toErrorUi
+import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
 import org.tlife.electronicpolicy.feature.auth.domain.model.PinPolicy
+import org.tlife.electronicpolicy.feature.auth.domain.model.RegistrationDraft
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.CompleteOnboardingUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.GetBiometricSupportUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.SetPinUseCase
@@ -23,6 +25,7 @@ internal class PinSetupStoreFactory(
     private val setPin: SetPinUseCase,
     private val completeOnboarding: CompleteOnboardingUseCase,
     private val getBiometricSupport: GetBiometricSupportUseCase,
+    private val draft: RegistrationDraft = RegistrationDraft(),
 ) {
     fun create(): PinSetupStore =
         object :
@@ -69,7 +72,7 @@ internal class PinSetupStoreFactory(
             entered = ""
             val first = firstPin
             when {
-                first == null && !PinPolicy.isAcceptable(pin) -> {
+                first == null && !PinPolicy.isAcceptable(pin, draft.birthDate) -> {
                     dispatch(PinMsg.Rejected(ErrorUi(Res.string.pin_error_weak)))
                 }
 
@@ -106,8 +109,11 @@ internal class PinSetupStoreFactory(
                         .flatMap { completeOnboarding(Unit) }
                         .flatMap { getBiometricSupport(Unit) }
                 },
-            ) { biometricAvailable ->
-                publish(if (biometricAvailable) PinSetupStore.Label.OfferBiometric else PinSetupStore.Label.Finished)
+            ) { availability ->
+                draft.clear()
+                // NotEnrolled is offered too: the offer can send the user to the device settings to enrol.
+                val offer = availability != BiometricAvailability.Unavailable
+                publish(if (offer) PinSetupStore.Label.OfferBiometric else PinSetupStore.Label.Finished)
             }
         }
     }

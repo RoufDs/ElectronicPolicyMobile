@@ -37,25 +37,15 @@
 
     <!-- 02 Consent -->
     <string name="consent_title">Terms and conditions</string>
-    <string name="consent_counter">Document %1$d of %2$d · Read to the end to accept</string>
+    <string name="consent_counter">Document %1$d of %2$d</string>
     <string name="consent_tab_label">%1$d. %2$s</string>
-    <string name="consent_read_to_end_hint">Scroll to the end before you can accept</string>
+    <string name="consent_read_to_end_hint">Please scroll to the end to be able to accept</string>
     <string name="consent_accept_next">Accept and go to the next document</string>
-    <string name="consent_accept_last">Accept</string>
+    <string name="consent_accept_last">Accept and continue</string>
     <string name="consent_error_load">Could not load the terms</string>
-    <string name="consent_doc_app_usage_short">App usage</string>
-    <string name="consent_doc_app_usage_title">T Life app terms of use</string>
-    <string name="consent_doc_app_usage_meta">Version 2 · Effective 1 Nov 2026</string>
-    <string name="consent_doc_app_usage_body">[Final legal text from the legal team]\n\n1. Keep your PIN and OTP secret.\n\n2. Transactions made in the app are valid under the Electronic Transactions Act.\n\n3. The company collects and uses personal data according to its privacy notice.</string>
-    <string name="consent_doc_app_usage_checkbox">I have read and accept the app terms of use</string>
-    <string name="consent_doc_claim_short">Claims</string>
-    <string name="consent_doc_claim_title">Terms for filing claims in T Life</string>
-    <string name="consent_doc_claim_meta">Version 1 · Effective 1 Nov 2026</string>
-    <string name="consent_doc_claim_body">[Final legal text from the legal team]</string>
-    <string name="consent_doc_claim_checkbox">I have read and accept the claim filing terms</string>
 
     <!-- 03 Register -->
-    <string name="register_title">Verify your identity</string>
+    <string name="register_title">Register</string>
     <string name="register_heading">Enter the insured person details</string>
     <string name="register_subtitle">We check that you are a T Life customer, then send an OTP to your mobile</string>
     <string name="register_citizen_id_label">Citizen ID number</string>
@@ -67,16 +57,16 @@
     <string name="register_error_citizen_id_length">Enter all 13 digits of your citizen ID</string>
     <string name="register_error_citizen_id_invalid">This citizen ID number is not valid</string>
     <string name="register_error_mobile_invalid">Enter a 10-digit mobile number starting with 06, 08 or 09</string>
-    <string name="register_error_customer_not_found">No customer matches this citizen ID and mobile number</string>
+    <string name="register_error_customer_not_found">No customer matches the details you entered</string>
 
     <!-- 04 OTP -->
-    <string name="otp_title">Enter OTP</string>
-    <string name="otp_sent_to">Code sent to %1$s</string>
-    <string name="otp_reference">Ref %1$s · valid for %2$d minutes</string>
+    <string name="otp_title">Confirm OTP</string>
+    <string name="otp_sent_to">The OTP was sent to mobile number</string>
+    <string name="otp_reference">Reference (Ref.) %1$s</string>
     <string name="otp_field_description">6-digit OTP</string>
     <string name="otp_digit_description">Digit %1$d</string>
     <string name="otp_resend_countdown">Did not get the code? Request a new one in %1$s</string>
-    <string name="otp_resend">Resend code</string>
+    <string name="otp_resend">Request a new OTP</string>
     <string name="otp_resent">A new code has been sent</string>
     <string name="otp_confirm">Confirm</string>
     <string name="otp_error_invalid">That code is incorrect. Please try again.</string>
@@ -85,27 +75,27 @@
     <string name="otp_back_to_register">Back to details</string>
 
     <!-- 05 PIN / Face -->
-    <string name="pin_title">Set PIN</string>
+    <string name="pin_title">Set your PIN</string>
     <string name="pin_heading_enter">Set a 6-digit PIN</string>
     <string name="pin_heading_confirm">Enter your PIN again</string>
-    <string name="pin_rule">You will use it every time you open the app. No sequences or repeated digits.</string>
+    <string name="pin_rule">No repeated digits, sequences or your birth date</string>
     <string name="pin_progress_description">%1$d of %2$d digits entered</string>
-    <string name="pin_face_button">Use face scan</string>
+    <string name="pin_face_button">Use face or fingerprint</string>
     <string name="pin_delete">Delete</string>
-    <string name="pin_error_weak">Your PIN cannot be a sequence or the same digit repeated</string>
-    <string name="pin_error_mismatch">The PINs did not match. Please set it again.</string>
+    <string name="pin_error_weak">That PIN is too easy to guess (no repeated digits, sequences or birth date)</string>
+    <string name="pin_error_mismatch">The PINs do not match. Please set it again</string>
     <string name="biometric_prompt_title">Verify your identity</string>
     <string name="biometric_prompt_subtitle">Use your face or fingerprint instead of your PIN when you open T Life</string>
 
     <!-- 05b Face / fingerprint offer (after the PIN is saved) -->
     <string name="biometric_setup_pin_done">PIN set</string>
-    <string name="biometric_setup_title">Turn on face or fingerprint unlock?</string>
-    <string name="biometric_setup_subtitle">Open the app faster without entering your PIN every time</string>
+    <string name="biometric_setup_title">Enable Face ID / Fingerprint?</string>
+    <string name="biometric_setup_subtitle">Sign in faster, and you can still use your PIN when a scan fails.\nThe company never stores your face or fingerprint data; only the phone verification is used.</string>
     <string name="biometric_setup_benefit_fast">Unlock the app and verify yourself in seconds</string>
     <string name="biometric_setup_benefit_private">Your face and fingerprint data stay on your device and are never sent to T Life</string>
     <string name="biometric_setup_benefit_fallback">You can always use your PIN if a scan fails</string>
     <string name="biometric_setup_enable">Turn on</string>
-    <string name="biometric_setup_later">Not now</string>
+    <string name="biometric_setup_later">Later</string>
     <string name="biometric_setup_footnote">Change this anytime in Account › Face/fingerprint scan</string>
 
     <!-- Placeholders (screens outside section 1) -->
@@ -115,4 +105,93 @@
     <string name="placeholder_body">This screen is under construction</string>
     <string name="placeholder_continue_debug">Continue (debug)</string>
     <string name="placeholder_reset_debug">Clear data and start over (debug)</string>
+
+    <!-- V6: Splash -->
+    <string name="splash_checking">Checking the app version and device security…</string>
+    <string name="splash_checking_description">Checking</string>
+
+    <!-- V6: Welcome carousel -->
+    <string name="welcome_slide1_title">Look after your policies\nanywhere, anytime</string>
+    <string name="welcome_slide1_subtitle">Policy details, policy cards and your E-Policy in one app</string>
+    <string name="welcome_slide2_title">Claim online\nin 5 easy steps</string>
+    <string name="welcome_slide2_subtitle">Photograph your documents, submit and track the status right away</string>
+    <string name="welcome_slide3_title">Pay premiums by QR\nconvenient and secure</string>
+    <string name="welcome_slide3_subtitle">Reminders before the due date, with an electronic receipt</string>
+    <string name="welcome_register">Register</string>
+    <string name="welcome_link_hospital">Partner hospitals</string>
+    <string name="welcome_link_buy">Buy insurance online</string>
+    <string name="welcome_pager_description">Slide %1$d of %2$d</string>
+    <string name="welcome_footer">T Life Assurance Public Company Limited</string>
+
+    <!-- V6: Register (document type, passport, date of birth) -->
+    <string name="register_doc_type_label">ID document</string>
+    <string name="register_doc_citizen_id">Citizen ID card</string>
+    <string name="register_doc_passport">Passport</string>
+    <string name="register_passport_label">Passport number</string>
+    <string name="register_passport_helper">6–12 English letters and digits</string>
+    <string name="register_error_passport_invalid">The passport number must be 6–12 English letters and digits</string>
+    <string name="register_birth_date_label">Date of birth</string>
+    <string name="register_birth_date_placeholder">Select your date of birth</string>
+    <string name="register_birth_date_helper">Shown in the Buddhist calendar year</string>
+    <string name="register_birth_date_confirm">OK</string>
+    <string name="register_error_birth_date_invalid">The date of birth is not valid</string>
+    <string name="register_error_birth_date_future">The date of birth cannot be after today</string>
+
+    <!-- 05b: device has no face / fingerprint enrolled yet -->
+    <string name="biometric_settings_title">Not set up on this device yet</string>
+    <string name="biometric_settings_body">No face or fingerprint is registered on this device. Set one up in the device settings, then come back to the app to turn this on.</string>
+    <string name="biometric_settings_confirm">Go to settings</string>
+
+    <!-- V6: Registration done -->
+    <string name="regdone_title">Registration complete</string>
+    <string name="regdone_body">We sent you an SMS and an email about this registration.\nIf this was not you, please contact the company immediately.</string>
+    <string name="regdone_continue">Sign in</string>
+
+    <!-- V6: Login (unlock) -->
+    <string name="login_greeting">Hello</string>
+    <string name="login_hint">Enter your 6-digit PIN to sign in</string>
+    <string name="login_error_wrong">Wrong PIN. You can try %1$d more times</string>
+    <string name="login_forgot">Forgot your PIN?</string>
+    <string name="login_forgot_title">Forgot your PIN?</string>
+    <string name="login_forgot_body">You will need to register again to set a new PIN. Your policies are not affected.</string>
+    <string name="login_forgot_confirm">Register again</string>
+    <string name="login_too_many_title">Too many wrong PINs</string>
+    <string name="login_too_many_body">You entered the wrong PIN too many times. Please register again</string>
+    <string name="login_biometric_failed">Scan failed. Please use your PIN</string>
+    <string name="step_label">Step %1$d / %2$d</string>
+    <string name="step_label_named">Step %1$d / %2$d %3$s</string>
+    <string name="step_name_identity">Verify identity</string>
+    <string name="biometric_screen_title">Sign in with biometrics</string>
+    <string name="register_locked">Registration is paused for 30 minutes because of too many wrong or repeated OTP requests</string>
+    <string name="register_call_center_hint">If your details have changed, please contact the Call Center to update them</string>
+    <string name="register_call_center_action">Call the Call Center</string>
+    <string name="register_fill_all_hint">Please fill in every field</string>
+    <string name="otp_expires_in">The code expires in %1$s</string>
+    <string name="login_avatar_initial">T</string>
+    <string name="push_time_now">now</string>
+    <string name="welcome_login">Sign in</string>
+    <string name="welcome_login_first">Please register before signing in for the first time</string>
+    <string name="consent_read_done">Read to the end</string>
+    <string name="consent_marketing">I agree to receive news, benefits and marketing offers from the company</string>
+    <string name="consent_marketing_optional">(optional, does not affect registration)</string>
+    <string name="consent_doc_terms_short">Terms and privacy</string>
+    <string name="consent_terms_heading">Terms and conditions of the T Life Mobile Application (sample)</string>
+    <string name="consent_terms_p1">1. Users must be an insured person or policyholder of the company and register with details that match those given to the company.</string>
+    <string name="consent_terms_p2">2. Users must keep their PIN and mobile device confidential and not disclose them to anyone else.</string>
+    <string name="consent_terms_p3">3. Confirming a transaction with an OTP or PIN counts as the user\'s electronic signature.</string>
+    <string name="consent_terms_p4">4. Information shown in the app is as of the date stated. If it differs, the policy and the company\'s systems prevail.</string>
+    <string name="consent_terms_p5">5. The company may improve its services and will notify users through the app.</string>
+    <string name="consent_privacy_heading">Privacy Notice (sample)</string>
+    <string name="consent_privacy_p1">The company collects, uses and discloses your personal data to provide services under the insurance contract, to assess claims and to comply with the law. Health data is collected and used only with your explicit consent.</string>
+    <string name="consent_privacy_p2">You have the right to access, correct, delete, object to or withdraw consent for your data as required by law, by contacting the company through the Contact us menu.</string>
+    <string name="consent_privacy_p3">The company keeps data for as long as necessary for the purposes and for the limitation periods required by law.</string>
+    <string name="consent_end_of_document">— End of document (version %1$s) —</string>
+    <string name="consent_accept_prefix">I have read and accept the </string>
+    <string name="consent_terms_name">Terms and Conditions of Service</string>
+    <string name="consent_and"> and the </string>
+    <string name="consent_privacy_name">Privacy Notice</string>
+    <string name="welcome_register_again">Register again</string>
+    <string name="welcome_register_again_title">Register again?</string>
+    <string name="welcome_register_again_body">The registration and PIN on this device will be removed. Your policies are not affected.</string>
+    <string name="welcome_version">Version %1$s</string>
 </resources>

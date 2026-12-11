@@ -13,6 +13,13 @@ internal class GetPendingConsentsUseCase(
     override suspend fun execute(params: Unit): AppResult<List<ConsentDocument>> = repository.getPendingDocuments()
 }
 
+internal class SaveMarketingOptInUseCase(
+    private val repository: ConsentRepository,
+    dispatcher: CoroutineDispatcher,
+) : UseCase<Boolean, Unit>(dispatcher) {
+    override suspend fun execute(params: Boolean): AppResult<Unit> = repository.saveMarketingOptIn(params)
+}
+
 internal class AcceptConsentUseCase(
     private val repository: ConsentRepository,
     dispatcher: CoroutineDispatcher,

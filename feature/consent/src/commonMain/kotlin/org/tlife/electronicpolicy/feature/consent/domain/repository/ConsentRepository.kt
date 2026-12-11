@@ -8,4 +8,7 @@ interface ConsentRepository {
     suspend fun getPendingDocuments(): AppResult<List<ConsentDocument>>
 
     suspend fun accept(document: ConsentDocument): AppResult<Unit>
+
+    /** The optional marketing checkbox; never blocks registration. */
+    suspend fun saveMarketingOptIn(optIn: Boolean): AppResult<Unit>
 }

@@ -1,6 +1,7 @@
 package org.tlife.electronicpolicy.feature.consent.data.local
 
 import org.tlife.electronicpolicy.core.database.DatabaseProvider
+import org.tlife.electronicpolicy.core.security.storage.SecureStorage
 
 internal data class ConsentAcceptanceEntity(val docId: String, val version: String, val acceptedAtMillis: Long)
 
@@ -8,10 +9,15 @@ internal interface ConsentLocalDataSource {
     suspend fun acceptances(): List<ConsentAcceptanceEntity>
 
     suspend fun save(acceptance: ConsentAcceptanceEntity)
+
+    suspend fun saveMarketingOptIn(optIn: Boolean)
 }
 
 /** Acceptances live in the encrypted SQLDelight database (core:database owns the schema). */
-internal class SqlConsentLocalDataSource(private val db: DatabaseProvider) : ConsentLocalDataSource {
+internal class SqlConsentLocalDataSource(
+    private val db: DatabaseProvider,
+    private val storage: SecureStorage,
+) : ConsentLocalDataSource {
     override suspend fun acceptances(): List<ConsentAcceptanceEntity> =
         db
             .database()
@@ -27,6 +33,15 @@ internal class SqlConsentLocalDataSource(private val db: DatabaseProvider) : Con
             accepted_at = acceptance.acceptedAtMillis,
         )
     }
+
+    /** Optional marketing consent. TODO: send to the API once it has a field for it. */
+    override suspend fun saveMarketingOptIn(optIn: Boolean) {
+        storage.put(MARKETING_KEY, optIn.toString())
+    }
+
+    private companion object {
+        const val MARKETING_KEY = "consent.marketing_opt_in"
+    }
 }
 
 /**
@@ -36,7 +51,6 @@ internal class SqlConsentLocalDataSource(private val db: DatabaseProvider) : Con
 internal object BundledConsentCatalog {
     val documents: List<Pair<String, String>> =
         listOf(
-            "app_usage" to "2",
-            "claim" to "1",
+            "terms_privacy" to "1.2",
         )
 }

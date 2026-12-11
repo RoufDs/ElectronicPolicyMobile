@@ -33,4 +33,6 @@ class RegisterComponent internal constructor(
     fun onIntent(intent: RegisterStore.Intent) = store.accept(intent)
 
     fun onBack() = nav.back()
+
+    fun onContact() = nav.openContact()
 }

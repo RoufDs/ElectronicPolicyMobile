@@ -4,6 +4,6 @@ package org.tlife.electronicpolicy.feature.consent.domain.model
 data class ConsentDocument(val id: ConsentDocumentId, val version: String)
 
 enum class ConsentDocumentId(val key: String) {
-    AppUsage("app_usage"),
-    Claim("claim"),
+    /** The V6 single document: terms of service and privacy notice read and accepted together. */
+    TermsAndPrivacy("terms_privacy"),
 }

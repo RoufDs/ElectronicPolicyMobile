@@ -20,8 +20,17 @@ interface AuthNav {
      */
     fun openBiometricSetup()
 
-    /** Onboarding is over (PIN saved, biometric offer answered or not shown): go to Main. */
+    /** Onboarding is over (PIN saved, biometric offer answered or not shown): show "ลงทะเบียนสำเร็จ". */
     fun finishOnboarding()
+
+    /** Registration done: lock the fresh session and show the PIN login screen. */
+    fun openLogin()
+
+    /** Welcome on top of the stack (e.g. from the Login back arrow); Back returns to where it was opened. */
+    fun openWelcome()
+
+    /** Login finished: the session is active, go to Main. */
+    fun enterApp()
 
     fun back()
 }

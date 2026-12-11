@@ -27,6 +27,9 @@ internal class ConsentRepositoryImpl(
             local.save(ConsentAcceptanceEntity(document.id.key, document.version, clock.now().toEpochMilliseconds()))
         }
 
+    override suspend fun saveMarketingOptIn(optIn: Boolean): AppResult<Unit> =
+        localCall { local.saveMarketingOptIn(optIn) }
+
     @Suppress("TooGenericExceptionCaught") // database / keystore failures become AppError.Local
     private inline fun <T> localCall(block: () -> T): AppResult<T> =
         try {

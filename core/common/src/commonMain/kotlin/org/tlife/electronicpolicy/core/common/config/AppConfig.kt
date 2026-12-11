@@ -11,6 +11,8 @@ data class AppConfig(
     val isDebug: Boolean,
     val useMockBackend: Boolean,
     val baseUrl: String,
+    /** Shown on Welcome ("เวอร์ชัน x.y.z"); blank hides it. */
+    val versionName: String = "",
     /** Auto-lock after the app stays in background this long. TODO: confirm with the security team. */
     val lockAfter: Duration = 5.minutes,
     val connectTimeoutMs: Long = 15_000,

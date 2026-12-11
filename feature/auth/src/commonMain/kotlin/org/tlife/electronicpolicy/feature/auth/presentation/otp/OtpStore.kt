@@ -25,6 +25,8 @@ interface OtpStore : Store<OtpStore.Intent, OtpStore.State, OtpStore.Label> {
         val resendSecondsLeft: Int = 0,
         /** Pre-formatted "mm:ss" (formatting happens in the executor, not in the Composable). */
         val resendCountdown: String = "00:00",
+        /** Pre-formatted "mm:ss" until the code expires. */
+        val expiryCountdown: String = "00:00",
         val isVerifying: Boolean = false,
         val isResending: Boolean = false,
         val error: ErrorUi? = null,
@@ -61,6 +63,8 @@ internal sealed interface OtpMsg {
     data class CodeChanged(val code: String) : OtpMsg
 
     data class Tick(val secondsLeft: Int, val countdown: String) : OtpMsg
+
+    data class ExpiryTick(val countdown: String) : OtpMsg
 
     data object Verifying : OtpMsg
 
@@ -102,6 +106,10 @@ internal object OtpReducer : Reducer<OtpStore.State, OtpMsg> {
 
             is OtpMsg.Tick -> {
                 copy(resendSecondsLeft = msg.secondsLeft, resendCountdown = msg.countdown)
+            }
+
+            is OtpMsg.ExpiryTick -> {
+                copy(expiryCountdown = msg.countdown)
             }
 
             OtpMsg.Verifying -> {

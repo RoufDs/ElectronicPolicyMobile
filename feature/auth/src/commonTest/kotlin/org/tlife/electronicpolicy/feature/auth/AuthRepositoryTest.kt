@@ -25,7 +25,9 @@ import org.tlife.electronicpolicy.feature.auth.data.remote.mock.AuthMockRoutes
 import org.tlife.electronicpolicy.feature.auth.data.repository.AuthRepositoryImpl
 import org.tlife.electronicpolicy.feature.auth.data.repository.CredentialRepositoryImpl
 import org.tlife.electronicpolicy.feature.auth.domain.model.BiometricPromptContent
+import org.tlife.electronicpolicy.feature.auth.domain.model.BirthDate
 import org.tlife.electronicpolicy.feature.auth.domain.model.CustomerIdentity
+import org.tlife.electronicpolicy.feature.auth.domain.model.DocumentType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,7 +72,8 @@ class AuthRepositoryTest {
             mapper = OtpChallengeMapper(clock),
         )
 
-    private val validIdentity = CustomerIdentity(citizenId = "1101700203450", mobile = "0891235678")
+    private val validIdentity =
+        CustomerIdentity(DocumentType.CitizenId, "1101700203450", BirthDate(1990, 5, 17), "0891235678")
 
     @Test
     fun requestOtpReturnsMaskedChallenge() =

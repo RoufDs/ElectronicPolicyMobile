@@ -15,27 +15,41 @@ import org.tlife.electronicpolicy.core.common.result.AppResult
 import org.tlife.electronicpolicy.core.database.UserDataCleaner
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.network.response.ApiErrorCode
+import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
 import org.tlife.electronicpolicy.core.security.biometric.BiometricPreference
+import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.testing.FakeBiometricAuthenticator
 import org.tlife.electronicpolicy.core.testing.FakePinStore
 import org.tlife.electronicpolicy.core.testing.FakeSecureStorage
 import org.tlife.electronicpolicy.core.testing.FakeTokenStore
 import org.tlife.electronicpolicy.core.testing.runStoreTest
 import org.tlife.electronicpolicy.feature.auth.domain.model.BiometricPromptContent
+import org.tlife.electronicpolicy.feature.auth.domain.model.BirthDate
 import org.tlife.electronicpolicy.feature.auth.domain.model.CustomerIdentity
+import org.tlife.electronicpolicy.feature.auth.domain.model.DocumentType
+import org.tlife.electronicpolicy.feature.auth.domain.model.InMemoryRegistrationGuard
 import org.tlife.electronicpolicy.feature.auth.domain.model.OtpSession
+import org.tlife.electronicpolicy.feature.auth.domain.model.RegistrationGuard
 import org.tlife.electronicpolicy.feature.auth.domain.repository.AuthRepository
 import org.tlife.electronicpolicy.feature.auth.domain.repository.CredentialRepository
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.CompleteOnboardingUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.EnableBiometricUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.GetBiometricSupportUseCase
+import org.tlife.electronicpolicy.feature.auth.domain.usecase.GetBiometricUnlockUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.GetOtpSessionUseCase
+import org.tlife.electronicpolicy.feature.auth.domain.usecase.OpenBiometricSettingsUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.ResendOtpUseCase
+import org.tlife.electronicpolicy.feature.auth.domain.usecase.ResetRegistrationUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.SetPinUseCase
+import org.tlife.electronicpolicy.feature.auth.domain.usecase.UnlockUseCase
+import org.tlife.electronicpolicy.feature.auth.domain.usecase.UnlockWithBiometricUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.VerifyCustomerUseCase
 import org.tlife.electronicpolicy.feature.auth.domain.usecase.VerifyOtpUseCase
+import org.tlife.electronicpolicy.feature.auth.domain.usecase.VerifyPinUseCase
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupStore
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupStoreFactory
+import org.tlife.electronicpolicy.feature.auth.presentation.login.LoginStore
+import org.tlife.electronicpolicy.feature.auth.presentation.login.LoginStoreFactory
 import org.tlife.electronicpolicy.feature.auth.presentation.otp.OtpStore
 import org.tlife.electronicpolicy.feature.auth.presentation.otp.OtpStoreFactory
 import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupStore
@@ -53,6 +67,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
+@Suppress("LargeClass") // one scenario-per-test file for the onboarding stores
 class AuthStoresTest {
     private var now = Instant.fromEpochSeconds(1_800_000_000)
     private val clock =
@@ -112,7 +127,15 @@ class AuthStoresTest {
         var savedPin: String? = null
         var saveResult: AppResult<Unit> = AppResult.Success(Unit)
         var completed = false
-        var biometricSupported = true
+        var availability = BiometricAvailability.Available
+        var biometricSupported: Boolean
+            get() = availability == BiometricAvailability.Available
+            set(value) {
+                availability = if (value) BiometricAvailability.Available else BiometricAvailability.Unavailable
+            }
+        var pinMatches = true
+        var unlocked = false
+        var sessionEnded = false
         var biometricResult: AppResult<Unit> = AppResult.Success(Unit)
         var prompts = 0
         var promptCancelled = false
@@ -125,7 +148,7 @@ class AuthStoresTest {
             return saveResult
         }
 
-        override suspend fun isBiometricSupported(): Boolean = biometricSupported
+        override suspend fun biometricAvailability(): BiometricAvailability = availability
 
         override suspend fun enableBiometric(prompt: BiometricPromptContent): AppResult<Unit> {
             prompts++
@@ -141,17 +164,49 @@ class AuthStoresTest {
         override fun completeOnboarding() {
             completed = true
         }
+
+        override suspend fun verifyPin(pin: String): AppResult<Boolean> = AppResult.Success(pinMatches)
+
+        override suspend fun isBiometricUnlockUsable(): Boolean = biometricSupported
+
+        override suspend fun authenticateBiometric(prompt: BiometricPromptContent): AppResult<Unit> = biometricResult
+
+        override fun unlock() {
+            unlocked = true
+        }
+
+        override suspend fun endSession() {
+            sessionEnded = true
+        }
     }
 
-    private fun TestScope.registerStore(repo: FakeAuthRepository): RegisterStore =
+    private class FakeSettingsLauncher : DeviceSettingsLauncher {
+        var opened = 0
+        var result = true
+
+        override fun openBiometricSettings(): Boolean {
+            opened++
+            return result
+        }
+    }
+
+    private fun TestScope.registerStore(
+        repo: FakeAuthRepository,
+        guard: RegistrationGuard = InMemoryRegistrationGuard(clock),
+    ): RegisterStore =
         RegisterStoreFactory(
             storeFactory = DefaultStoreFactory(),
             session = session,
             mainContext = StandardTestDispatcher(testScheduler),
-            verifyCustomer = VerifyCustomerUseCase(repo, StandardTestDispatcher(testScheduler)),
+            clock = clock,
+            verifyCustomer = VerifyCustomerUseCase(repo, clock, StandardTestDispatcher(testScheduler)),
+            guard = guard,
         ).create()
 
-    private fun TestScope.otpStore(repo: FakeAuthRepository): OtpStore {
+    private fun TestScope.otpStore(
+        repo: FakeAuthRepository,
+        guard: RegistrationGuard = InMemoryRegistrationGuard(clock),
+    ): OtpStore {
         val io = StandardTestDispatcher(testScheduler)
         return OtpStoreFactory(
             storeFactory = DefaultStoreFactory(),
@@ -161,6 +216,7 @@ class AuthStoresTest {
             getOtpSession = GetOtpSessionUseCase(repo, io),
             verifyOtp = VerifyOtpUseCase(repo, io),
             resendOtp = ResendOtpUseCase(repo, io),
+            guard = guard,
         ).create()
     }
 
@@ -176,14 +232,38 @@ class AuthStoresTest {
         ).create()
     }
 
-    private fun TestScope.biometricStore(repo: FakeCredentialRepository): BiometricSetupStore =
-        BiometricSetupStoreFactory(
+    private fun TestScope.biometricStore(
+        repo: FakeCredentialRepository,
+        launcher: FakeSettingsLauncher = FakeSettingsLauncher(),
+    ): BiometricSetupStore {
+        val io = StandardTestDispatcher(testScheduler)
+        return BiometricSetupStoreFactory(
             storeFactory = DefaultStoreFactory(),
             session = session,
             mainContext = StandardTestDispatcher(testScheduler),
-            enableBiometric = EnableBiometricUseCase(repo, StandardTestDispatcher(testScheduler)),
+            enableBiometric = EnableBiometricUseCase(repo, io),
+            getBiometricSupport = GetBiometricSupportUseCase(repo, io),
+            openBiometricSettings = OpenBiometricSettingsUseCase(launcher, io),
             promptProvider = { BiometricPromptContent("title", "subtitle", "cancel") },
         ).create()
+    }
+
+    private fun TestScope.loginStore(repo: FakeCredentialRepository): LoginStore {
+        val io = StandardTestDispatcher(testScheduler)
+        return LoginStoreFactory(
+            storeFactory = DefaultStoreFactory(),
+            session = session,
+            mainContext = StandardTestDispatcher(testScheduler),
+            verifyPin = VerifyPinUseCase(repo, io),
+            unlock = UnlockUseCase(repo, io),
+            getBiometricUnlock = GetBiometricUnlockUseCase(repo, io),
+            unlockWithBiometric = UnlockWithBiometricUseCase(repo, io),
+            resetRegistration = ResetRegistrationUseCase(repo, io),
+            promptProvider = { BiometricPromptContent("title", "subtitle", "cancel") },
+        ).create()
+    }
+
+    private fun LoginStore.type(pin: String) = pin.forEach { accept(LoginStore.Intent.EnterDigit(it - '0')) }
 
     private fun PinSetupStore.type(pin: String) = pin.forEach { accept(PinSetupStore.Intent.EnterDigit(it - '0')) }
 
@@ -195,13 +275,17 @@ class AuthStoresTest {
             val repo = FakeAuthRepository(clock)
             val store = registerStore(repo)
             store.labels.test {
-                store.accept(RegisterStore.Intent.ChangeCitizenId("1-1017-00203-45-0"))
+                store.accept(RegisterStore.Intent.ChangeDocumentNo("1-1017-00203-45-0"))
+                store.accept(RegisterStore.Intent.ChangeBirthDate(BIRTH_DATE))
                 store.accept(RegisterStore.Intent.ChangeMobile("089-123-5678"))
                 store.accept(RegisterStore.Intent.Submit)
                 advanceUntilIdle()
                 assertEquals(RegisterStore.Label.OtpRequested, awaitItem())
             }
-            assertEquals(CustomerIdentity("1101700203450", "0891235678"), repo.requested.single())
+            assertEquals(
+                CustomerIdentity(DocumentType.CitizenId, "1101700203450", BIRTH_DATE, "0891235678"),
+                repo.requested.single(),
+            )
         }
 
     @Test
@@ -209,11 +293,12 @@ class AuthStoresTest {
         runStoreTest {
             val repo = FakeAuthRepository(clock)
             val store = registerStore(repo)
-            store.accept(RegisterStore.Intent.ChangeCitizenId("1101700203451"))
+            store.accept(RegisterStore.Intent.ChangeDocumentNo("1101700203451"))
+            store.accept(RegisterStore.Intent.ChangeBirthDate(BIRTH_DATE))
             store.accept(RegisterStore.Intent.ChangeMobile("0891235678"))
             store.accept(RegisterStore.Intent.Submit)
             advanceUntilIdle()
-            assertNotNull(store.state.citizenIdError)
+            assertNotNull(store.state.documentNoError)
             assertTrue(repo.requested.isEmpty())
         }
 
@@ -225,7 +310,8 @@ class AuthStoresTest {
                     requestResult = AppResult.Failure(AppError.AttemptExceeded("limit", "c3623b7c"))
                 }
             val store = registerStore(repo)
-            store.accept(RegisterStore.Intent.ChangeCitizenId("1101700203450"))
+            store.accept(RegisterStore.Intent.ChangeDocumentNo("1101700203450"))
+            store.accept(RegisterStore.Intent.ChangeBirthDate(BIRTH_DATE))
             store.accept(RegisterStore.Intent.ChangeMobile("0800000000"))
             store.accept(RegisterStore.Intent.Submit)
             advanceUntilIdle()
@@ -241,12 +327,69 @@ class AuthStoresTest {
             // button spinning while waiting for a session end that never navigates anywhere.
             val repo = FakeAuthRepository(clock).apply { requestResult = AppResult.Failure(AppError.Unauthorized) }
             val store = registerStore(repo)
-            store.accept(RegisterStore.Intent.ChangeCitizenId("1101700203450"))
+            store.accept(RegisterStore.Intent.ChangeDocumentNo("1101700203450"))
+            store.accept(RegisterStore.Intent.ChangeBirthDate(BIRTH_DATE))
             store.accept(RegisterStore.Intent.ChangeMobile("0891235678"))
             store.accept(RegisterStore.Intent.Submit)
             advanceUntilIdle()
             assertFalse(store.state.isSubmitting)
             assertNotNull(store.state.error)
+        }
+
+    @Test
+    fun registerRestoresAPersistedLockAndTheCallCenterHint() =
+        runStoreTest {
+            val guard = InMemoryRegistrationGuard(clock)
+            guard.lock()
+            repeat(3) { guard.recordFailure() }
+            val store = registerStore(FakeAuthRepository(clock), guard)
+            runCurrent()
+            assertTrue(store.state.isLocked)
+            assertTrue(store.state.showCallCenterHint)
+            assertFalse(store.state.canSubmit)
+        }
+
+    @Test
+    fun registerAttemptExceededPersistsTheLock() =
+        runStoreTest {
+            val guard = InMemoryRegistrationGuard(clock)
+            val repo =
+                FakeAuthRepository(clock).apply {
+                    requestResult = AppResult.Failure(AppError.AttemptExceeded("limit", "c3623b7c"))
+                }
+            val store = registerStore(repo, guard)
+            store.accept(RegisterStore.Intent.ChangeDocumentNo("1101700203450"))
+            store.accept(RegisterStore.Intent.ChangeBirthDate(BIRTH_DATE))
+            store.accept(RegisterStore.Intent.ChangeMobile("0800000000"))
+            store.accept(RegisterStore.Intent.Submit)
+            advanceUntilIdle()
+            assertNotNull(guard.lockedUntil())
+        }
+
+    @Test
+    fun otpAttemptExceededLocksRegistration() =
+        runStoreTest {
+            val guard = InMemoryRegistrationGuard(clock)
+            val repo =
+                FakeAuthRepository(clock).apply {
+                    session = challenge()
+                    verifyResult = AppResult.Failure(AppError.AttemptExceeded("limit", "c3623b7c"))
+                }
+            val store = otpStore(repo, guard)
+            runCurrent()
+            store.accept(OtpStore.Intent.ChangeCode("482913"))
+            runCurrent()
+            assertTrue(store.state.isLocked)
+            assertNotNull(guard.lockedUntil())
+        }
+
+    @Test
+    fun otpShowsTheExpiryCountdown() =
+        runStoreTest {
+            val repo = FakeAuthRepository(clock).apply { session = challenge() }
+            val store = otpStore(repo)
+            runCurrent()
+            assertEquals("05:00", store.state.expiryCountdown)
         }
 
     // ---------- OTP ----------
@@ -525,4 +668,217 @@ class AuthStoresTest {
             }
             assertTrue(repo.promptCancelled, "the pending prompt is cancelled, not left running")
         }
+
+    @Test
+    fun registerPassportRequestsOtpWithPassportNumber() =
+        runStoreTest {
+            val repo = FakeAuthRepository(clock)
+            val store = registerStore(repo)
+            store.labels.test {
+                store.accept(RegisterStore.Intent.ChangeDocumentType(DocumentType.Passport))
+                store.accept(RegisterStore.Intent.ChangeDocumentNo("ab-123456"))
+                store.accept(RegisterStore.Intent.ChangeBirthDate(BIRTH_DATE))
+                store.accept(RegisterStore.Intent.ChangeMobile("0891235678"))
+                store.accept(RegisterStore.Intent.Submit)
+                advanceUntilIdle()
+                assertEquals(RegisterStore.Label.OtpRequested, awaitItem())
+            }
+            assertEquals(DocumentType.Passport, repo.requested.single().documentType)
+            assertEquals("AB123456", repo.requested.single().documentNo)
+        }
+
+    @Test
+    fun registerFutureBirthDateBlocksSubmit() =
+        runStoreTest {
+            val repo = FakeAuthRepository(clock)
+            val store = registerStore(repo)
+            store.accept(RegisterStore.Intent.ChangeDocumentNo("1101700203450"))
+            store.accept(RegisterStore.Intent.ChangeBirthDate(BirthDate(2999, 1, 1)))
+            store.accept(RegisterStore.Intent.ChangeMobile("0891235678"))
+            store.accept(RegisterStore.Intent.Submit)
+            advanceUntilIdle()
+            assertNotNull(store.state.birthDateError)
+            assertFalse(store.state.canSubmit)
+            assertTrue(repo.requested.isEmpty())
+        }
+
+    // ---------- Biometric offer when nothing is enrolled ----------
+
+    @Test
+    fun pinSaveOffersBiometricWhenNotEnrolledYet() =
+        runStoreTest {
+            val repo = FakeCredentialRepository().apply { availability = BiometricAvailability.NotEnrolled }
+            val store = pinStore(repo)
+            store.labels.test {
+                runCurrent()
+                store.type("135790")
+                store.type("135790")
+                runCurrent()
+                assertEquals(PinSetupStore.Label.OfferBiometric, awaitItem())
+            }
+        }
+
+    @Test
+    fun biometricNotEnrolledAsksThenOpensSettingsAndPromptsOnReturn() =
+        runStoreTest {
+            val repo = FakeCredentialRepository().apply { availability = BiometricAvailability.NotEnrolled }
+            val launcher = FakeSettingsLauncher()
+            val store = biometricStore(repo, launcher)
+            store.labels.test {
+                store.accept(BiometricSetupStore.Intent.Enable)
+                runCurrent()
+                assertTrue(store.state.showSettingsDialog)
+                assertFalse(store.state.isEnabling)
+                assertEquals(0, repo.prompts)
+                assertEquals(0, launcher.opened)
+
+                store.accept(BiometricSetupStore.Intent.ConfirmOpenSettings)
+                runCurrent()
+                assertEquals(1, launcher.opened)
+                assertTrue(store.state.isAwaitingSettings)
+                assertFalse(store.state.showSettingsDialog)
+
+                // Back from the settings without enrolling anything: stay on the offer.
+                store.accept(BiometricSetupStore.Intent.ReturnedFromSettings)
+                runCurrent()
+                assertFalse(store.state.isAwaitingSettings)
+                assertEquals(0, repo.prompts)
+                expectNoEvents()
+
+                // Sent away again, enrols this time, comes back: the prompt runs.
+                store.accept(BiometricSetupStore.Intent.Enable)
+                runCurrent()
+                store.accept(BiometricSetupStore.Intent.ConfirmOpenSettings)
+                runCurrent()
+                repo.availability = BiometricAvailability.Available
+                store.accept(BiometricSetupStore.Intent.ReturnedFromSettings)
+                runCurrent()
+                assertEquals(1, repo.prompts)
+                assertEquals(BiometricSetupStore.Label.Finished, awaitItem())
+            }
+        }
+
+    @Test
+    fun biometricResumeWithoutLeavingToSettingsIsIgnored() =
+        runStoreTest {
+            val repo = FakeCredentialRepository()
+            val store = biometricStore(repo)
+            store.labels.test {
+                store.accept(BiometricSetupStore.Intent.ReturnedFromSettings)
+                runCurrent()
+                assertEquals(0, repo.prompts)
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun biometricDialogCancelStaysOnTheOffer() =
+        runStoreTest {
+            val repo = FakeCredentialRepository().apply { availability = BiometricAvailability.NotEnrolled }
+            val launcher = FakeSettingsLauncher()
+            val store = biometricStore(repo, launcher)
+            store.accept(BiometricSetupStore.Intent.Enable)
+            runCurrent()
+            store.accept(BiometricSetupStore.Intent.DismissSettingsDialog)
+            runCurrent()
+            assertFalse(store.state.showSettingsDialog)
+            assertEquals(0, launcher.opened)
+        }
+
+    @Test
+    fun biometricSettingsNotOpenableFinishes() =
+        runStoreTest {
+            val repo = FakeCredentialRepository().apply { availability = BiometricAvailability.NotEnrolled }
+            val store = biometricStore(repo, FakeSettingsLauncher().apply { result = false })
+            store.labels.test {
+                store.accept(BiometricSetupStore.Intent.Enable)
+                runCurrent()
+                store.accept(BiometricSetupStore.Intent.ConfirmOpenSettings)
+                runCurrent()
+                assertEquals(BiometricSetupStore.Label.Finished, awaitItem())
+            }
+        }
+
+    // ---------- Login ----------
+
+    @Test
+    fun loginCorrectPinUnlocks() =
+        runStoreTest {
+            val repo = FakeCredentialRepository()
+            val store = loginStore(repo)
+            store.labels.test {
+                runCurrent()
+                store.type("135790")
+                runCurrent()
+                assertEquals(LoginStore.Label.Unlocked, awaitItem())
+            }
+            assertTrue(repo.unlocked)
+        }
+
+    @Test
+    fun loginWrongPinCountsDownAndFifthLocksOutUntilConfirmed() =
+        runStoreTest {
+            val repo = FakeCredentialRepository().apply { pinMatches = false }
+            val store = loginStore(repo)
+            runCurrent()
+            repeat(4) { attempt ->
+                store.type("135790")
+                runCurrent()
+                assertEquals(4 - attempt, store.state.attemptsLeft)
+                assertEquals(0, store.state.enteredCount)
+            }
+            assertFalse(repo.sessionEnded)
+            store.type("135790")
+            runCurrent()
+            // The V6 lockout dialog comes first; the registration is only reset once it is confirmed.
+            assertTrue(store.state.lockedOut)
+            assertFalse(store.state.inputEnabled)
+            assertFalse(repo.sessionEnded)
+            store.accept(LoginStore.Intent.ConfirmLockout)
+            runCurrent()
+            assertTrue(repo.sessionEnded)
+            assertFalse(repo.unlocked)
+        }
+
+    @Test
+    fun loginBiometricKeyOnlyWhenUsableAndUnlocks() =
+        runStoreTest {
+            val repo = FakeCredentialRepository()
+            val store = loginStore(repo)
+            store.labels.test {
+                runCurrent()
+                assertTrue(store.state.biometricUsable)
+                store.accept(LoginStore.Intent.UseBiometric)
+                runCurrent()
+                assertEquals(LoginStore.Label.Unlocked, awaitItem())
+            }
+        }
+
+    @Test
+    fun loginBiometricFailureAsksForThePin() =
+        runStoreTest {
+            val repo = FakeCredentialRepository().apply { biometricResult = FakeBiometricAuthenticator.Cancelled }
+            val store = loginStore(repo)
+            runCurrent()
+            store.accept(LoginStore.Intent.UseBiometric)
+            runCurrent()
+            assertTrue(store.state.biometricFailed)
+            assertFalse(store.state.isVerifying)
+            assertFalse(repo.unlocked)
+        }
+
+    @Test
+    fun loginForgotPinEndsTheSession() =
+        runStoreTest {
+            val repo = FakeCredentialRepository()
+            val store = loginStore(repo)
+            runCurrent()
+            store.accept(LoginStore.Intent.ForgotPin)
+            runCurrent()
+            assertTrue(repo.sessionEnded)
+        }
+
+    private companion object {
+        val BIRTH_DATE = BirthDate(1990, 5, 17)
+    }
 }

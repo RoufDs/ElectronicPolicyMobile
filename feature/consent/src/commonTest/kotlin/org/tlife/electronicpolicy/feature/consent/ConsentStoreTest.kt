@@ -19,6 +19,7 @@ import org.tlife.electronicpolicy.feature.consent.domain.model.ConsentDocumentId
 import org.tlife.electronicpolicy.feature.consent.domain.repository.ConsentRepository
 import org.tlife.electronicpolicy.feature.consent.domain.usecase.AcceptConsentUseCase
 import org.tlife.electronicpolicy.feature.consent.domain.usecase.GetPendingConsentsUseCase
+import org.tlife.electronicpolicy.feature.consent.domain.usecase.SaveMarketingOptInUseCase
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentStore
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentStoreFactory
 import kotlin.test.Test
@@ -30,6 +31,12 @@ import kotlin.time.Duration.Companion.minutes
 class ConsentStoreTest {
     private class FakeRepository(var pending: List<ConsentDocument>) : ConsentRepository {
         val accepted = mutableListOf<ConsentDocument>()
+        var marketing: Boolean? = null
+
+        override suspend fun saveMarketingOptIn(optIn: Boolean): AppResult<Unit> {
+            marketing = optIn
+            return AppResult.Success(Unit)
+        }
 
         override suspend fun getPendingDocuments(): AppResult<List<ConsentDocument>> = AppResult.Success(pending)
 
@@ -41,8 +48,9 @@ class ConsentStoreTest {
 
     private val documents =
         listOf(
-            ConsentDocument(ConsentDocumentId.AppUsage, "2"),
-            ConsentDocument(ConsentDocumentId.Claim, "1"),
+            // Two editions of the one document: exercises the "next pending document" flow.
+            ConsentDocument(ConsentDocumentId.TermsAndPrivacy, "1.1"),
+            ConsentDocument(ConsentDocumentId.TermsAndPrivacy, "1.2"),
         )
 
     private fun TestScope.store(repository: FakeRepository): ConsentStore {
@@ -61,6 +69,7 @@ class ConsentStoreTest {
             mainContext = StandardTestDispatcher(testScheduler),
             getPendingConsents = GetPendingConsentsUseCase(repository, io),
             acceptConsent = AcceptConsentUseCase(repository, io),
+            saveMarketingOptIn = SaveMarketingOptInUseCase(repository, io),
         ).create()
     }
 
@@ -86,6 +95,23 @@ class ConsentStoreTest {
 
                 assertEquals(ConsentStore.Label.AllAccepted, awaitItem())
                 assertEquals(documents, repository.accepted)
+            }
+        }
+
+    @Test
+    fun marketingChoiceIsStoredWhenTheLastDocumentIsAccepted() =
+        runStoreTest {
+            val repository = FakeRepository(documents)
+            val store = store(repository)
+            store.labels.test {
+                advanceUntilIdle()
+                store.accept(ConsentStore.Intent.ToggleMarketing(true))
+                store.readAndAcceptSelected()
+                advanceUntilIdle()
+                store.readAndAcceptSelected()
+                advanceUntilIdle()
+                assertEquals(ConsentStore.Label.AllAccepted, awaitItem())
+                assertEquals(true, repository.marketing)
             }
         }
 

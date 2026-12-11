@@ -24,6 +24,12 @@ class ConsentRepositoryTest {
             return rows
         }
 
+        var marketing: Boolean? = null
+
+        override suspend fun saveMarketingOptIn(optIn: Boolean) {
+            marketing = optIn
+        }
+
         override suspend fun save(acceptance: ConsentAcceptanceEntity) {
             rows.removeAll { it.docId == acceptance.docId }
             rows += acceptance
@@ -41,24 +47,25 @@ class ConsentRepositoryTest {
     fun everythingPendingOnFirstLaunch() =
         runTest {
             val pending = (repository.getPendingDocuments() as AppResult.Success).data
-            assertEquals(listOf(ConsentDocumentId.AppUsage, ConsentDocumentId.Claim), pending.map { it.id })
+            assertEquals(listOf(ConsentDocumentId.TermsAndPrivacy), pending.map { it.id })
+            assertEquals("1.2", pending.single().version)
         }
 
     @Test
     fun acceptedCurrentVersionIsNotPending() =
         runTest {
-            repository.accept(ConsentDocument(ConsentDocumentId.AppUsage, "2"))
+            repository.accept(ConsentDocument(ConsentDocumentId.TermsAndPrivacy, "1.2"))
             val pending = (repository.getPendingDocuments() as AppResult.Success).data
-            assertEquals(listOf(ConsentDocumentId.Claim), pending.map { it.id })
+            assertEquals(emptyList(), pending)
             assertEquals(1_700_000_000_000, local.rows.single().acceptedAtMillis)
         }
 
     @Test
     fun olderAcceptedVersionIsPendingAgain() =
         runTest {
-            local.rows += ConsentAcceptanceEntity("app_usage", "1", 0)
+            local.rows += ConsentAcceptanceEntity("terms_privacy", "1.1", 0)
             val pending = (repository.getPendingDocuments() as AppResult.Success).data
-            assertEquals(ConsentDocumentId.AppUsage, pending.first().id)
+            assertEquals(ConsentDocumentId.TermsAndPrivacy, pending.first().id)
         }
 
     @Test

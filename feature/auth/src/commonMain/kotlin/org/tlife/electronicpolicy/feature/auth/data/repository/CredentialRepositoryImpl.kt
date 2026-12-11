@@ -24,8 +24,8 @@ internal class CredentialRepositoryImpl(
             session.markPinSet()
         }
 
-    override suspend fun isBiometricSupported(): Boolean =
-        runCatching { biometric.availability() == BiometricAvailability.Available }.getOrDefault(false)
+    override suspend fun biometricAvailability(): BiometricAvailability =
+        runCatching { biometric.availability() }.getOrDefault(BiometricAvailability.Unavailable)
 
     override suspend fun enableBiometric(prompt: BiometricPromptContent): AppResult<Unit> {
         // Face / fingerprint unlock always needs a PIN to fall back to: never turn it on without one.
@@ -36,6 +36,29 @@ internal class CredentialRepositoryImpl(
     }
 
     override fun completeOnboarding() = session.activate()
+
+    override suspend fun verifyPin(pin: String): AppResult<Boolean> =
+        try {
+            AppResult.Success(pinStore.verify(pin))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            AppResult.Failure(AppError.Local(e::class.simpleName ?: "credential storage"))
+        }
+
+    override suspend fun isBiometricUnlockUsable(): Boolean =
+        runCatching {
+            biometricPreference.isEnabled() && biometric.availability() == BiometricAvailability.Available
+        }.getOrDefault(false)
+
+    override suspend fun authenticateBiometric(prompt: BiometricPromptContent): AppResult<Unit> =
+        biometric.authenticate(BiometricPromptText(prompt.title, prompt.subtitle, prompt.cancel))
+
+    override fun unlock() = session.activate()
+
+    override suspend fun endSession() = session.endSession()
 
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // unreadable storage = no usable PIN
     private suspend fun hasPin(): Boolean =

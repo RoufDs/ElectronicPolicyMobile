@@ -120,6 +120,11 @@ class SessionManager(
         hasPin = true
     }
 
+    /** Asks for the PIN now (right after registration the customer signs in once, as in the V6 flow). */
+    fun lock() {
+        if (hasPin && state.value == SessionState.Active) mutableState.value = SessionState.Locked
+    }
+
     /** PIN saved (onboarding done) or unlocked. */
     fun activate() {
         mutableState.value = SessionState.Active

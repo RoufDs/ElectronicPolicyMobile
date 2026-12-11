@@ -3,8 +3,16 @@ package org.tlife.electronicpolicy.feature.auth.domain.model
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/** Digits only. Never logged unmasked. */
-data class CustomerIdentity(val citizenId: String, val mobile: String) {
+/** Which identity document the customer registers with (V6 Register). */
+enum class DocumentType { CitizenId, Passport }
+
+/** Digits / letters only. Never logged unmasked. */
+data class CustomerIdentity(
+    val documentType: DocumentType,
+    val documentNo: String,
+    val birthDate: BirthDate,
+    val mobile: String,
+) {
     override fun toString(): String = "CustomerIdentity(****)"
 }
 

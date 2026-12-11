@@ -12,10 +12,12 @@ import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.uow.UnitOfWork
 import org.tlife.electronicpolicy.core.network.mock.MockRoute
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
+import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.security.pin.PinStore
 import org.tlife.electronicpolicy.core.security.storage.SecureStorage
 import org.tlife.electronicpolicy.core.security.token.TokenStore
 import org.tlife.electronicpolicy.core.testing.FakeBiometricAuthenticator
+import org.tlife.electronicpolicy.core.testing.FakeDeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.testing.FakeSecureStorage
 import org.tlife.electronicpolicy.core.testing.TestDispatcherProvider
 import org.tlife.electronicpolicy.di.appModules
@@ -35,6 +37,7 @@ class AppGraphTest {
             single<DispatcherProvider> { TestDispatcherProvider() }
             single<SecureStorage> { FakeSecureStorage() }
             single<BiometricAuthenticator> { FakeBiometricAuthenticator() }
+            single<DeviceSettingsLauncher> { FakeDeviceSettingsLauncher() }
             single<SqlDriverFactory> { UnopenedDriverFactory }
         }
 

@@ -3,6 +3,7 @@ package org.tlife.electronicpolicy.feature.auth.presentation.biometric
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
+import com.arkivanov.essenty.lifecycle.doOnResume
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
@@ -26,6 +27,8 @@ class BiometricSetupComponent internal constructor(
 
     init {
         backHandler.register(BackCallback { store.accept(BiometricSetupStore.Intent.Later) })
+        // Coming back from the device settings: the store re-checks enrolment (it ignores resumes it did not cause).
+        lifecycle.doOnResume { store.accept(BiometricSetupStore.Intent.ReturnedFromSettings) }
         scope.launch {
             store.labels.collect { label ->
                 when (label) {

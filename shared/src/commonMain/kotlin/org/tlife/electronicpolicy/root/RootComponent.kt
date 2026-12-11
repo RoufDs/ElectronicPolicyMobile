@@ -10,23 +10,32 @@ import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.mp.KoinPlatform
 import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.common.message.AppMessages
 import org.tlife.electronicpolicy.core.lifecycle.session.AppLifecycleObserver
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
 import org.tlife.electronicpolicy.core.navigation.AuthNav
 import org.tlife.electronicpolicy.core.navigation.ConsentNav
+import org.tlife.electronicpolicy.core.resources.AppLocale
+import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.feature.auth.presentation.AuthComponentFactory
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupComponent
+import org.tlife.electronicpolicy.feature.auth.presentation.login.LoginComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.otp.OtpComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.register.RegisterComponent
+import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.RegisterDoneComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.WelcomeComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponentFactory
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Root of the Decompose stack. The launch stack comes from [SessionManager]; moving through
@@ -38,6 +47,10 @@ class RootComponent internal constructor(
     private val authFactory: AuthComponentFactory,
     private val consentFactory: ConsentComponentFactory,
     val isDebug: Boolean,
+    val messages: AppMessages = AppMessages(),
+    val locale: AppLocale = AppLocale(store = InMemoryLanguageStore()),
+    /** The splash stays at least this long so its animation reads (the launch state itself is quick). */
+    private val minSplash: Duration = MIN_SPLASH,
 ) : ComponentContext by componentContext {
     private val navigation = StackNavigation<Config>()
     private val scope = coroutineScope()
@@ -62,7 +75,17 @@ class RootComponent internal constructor(
 
             override fun finishOnboarding() {
                 // A screen restored after process death can be tapped before restore() resolves the launch
-                // state; the launch resolution decides then (e.g. Unlock), so never flash Main first.
+                // state; the launch resolution decides then (e.g. Login), so never flash the next screen first.
+                if (launchResolved) navigation.replaceAll(Config.RegisterDone)
+            }
+
+            override fun openWelcome() = navigation.pushNew(Config.Welcome)
+
+            override fun openLogin() {
+                if (launchResolved) session.lock()
+            }
+
+            override fun enterApp() {
                 if (launchResolved) navigation.replaceAll(Config.Main)
             }
 
@@ -89,7 +112,13 @@ class RootComponent internal constructor(
     init {
         AppLifecycleObserver(lifecycle, session)
         scope.launch {
-            if (session.state.value == SessionState.Initializing) session.restore()
+            coroutineScope {
+                val minimum = launch { delay(minSplash) }
+                // The saved language first, so the very first screen is already in it.
+                locale.restore()
+                if (session.state.value == SessionState.Initializing) session.restore()
+                minimum.join()
+            }
             session.state.collect(::onSessionState)
         }
     }
@@ -104,7 +133,7 @@ class RootComponent internal constructor(
             return
         }
         when (state) {
-            SessionState.Locked -> navigation.replaceAll(Config.Unlock)
+            SessionState.Locked -> navigation.replaceAll(Config.Login)
 
             // The session was wiped (consent rows included): start onboarding from the beginning.
             SessionState.Expired, SessionState.NotRegistered -> navigation.replaceAll(Config.Welcome)
@@ -118,13 +147,18 @@ class RootComponent internal constructor(
         when (state) {
             SessionState.NotRegistered, SessionState.Initializing, SessionState.Expired -> Config.Welcome
             SessionState.PinSetupPending -> Config.PinSetup
-            SessionState.Locked -> Config.Unlock
+            SessionState.Locked -> Config.Login
             SessionState.Active -> Config.Main
         }
 
     private fun Config.fits(state: SessionState): Boolean =
         when (this) {
-            Config.Welcome, Config.Consent, Config.Register, Config.Otp, Config.Contact -> {
+            // Welcome is also reachable from Login (back arrow), where the session is Locked.
+            Config.Welcome -> {
+                state == SessionState.NotRegistered || state == SessionState.Expired || state == SessionState.Locked
+            }
+
+            Config.Consent, Config.Register, Config.Otp, Config.Contact -> {
                 state == SessionState.NotRegistered || state == SessionState.Expired
             }
 
@@ -138,8 +172,12 @@ class RootComponent internal constructor(
                 state == SessionState.Active
             }
 
-            Config.Unlock -> {
+            Config.Login -> {
                 state == SessionState.Locked
+            }
+
+            Config.RegisterDone -> {
+                state == SessionState.Active
             }
 
             Config.Main -> {
@@ -192,20 +230,14 @@ class RootComponent internal constructor(
                 )
             }
 
-            Config.Unlock -> {
-                Child.Placeholder(
-                    kind = PlaceholderKind.Unlock,
-                    onContinue = ::continueUnlocked.takeIf { isDebug },
-                    onReset = ::resetOnboarding.takeIf { isDebug },
-                )
+            Config.Login -> {
+                Child.Login(authFactory.login(context, authNav))
+            }
+
+            Config.RegisterDone -> {
+                Child.RegisterDone(authFactory.registerDone(context, authNav))
             }
         }
-
-    /** Debug only: the Unlock screen is not designed yet. */
-    private fun continueUnlocked() {
-        session.activate()
-        navigation.replaceAll(Config.Main)
-    }
 
     /** Debug only: forget tokens and PIN so onboarding can be run again. */
     private fun resetOnboarding() {
@@ -226,6 +258,10 @@ class RootComponent internal constructor(
         class PinSetup(val component: PinSetupComponent) : Child
 
         class BiometricSetup(val component: BiometricSetupComponent) : Child
+
+        class RegisterDone(val component: RegisterDoneComponent) : Child
+
+        class Login(val component: LoginComponent) : Child
 
         /** Screens outside section "1 · เข้าใช้งานครั้งแรก". */
         class Placeholder(
@@ -257,11 +293,26 @@ class RootComponent internal constructor(
 
         @Serializable data object Main : Config
 
-        @Serializable data object Unlock : Config
+        @Serializable data object Login : Config
+
+        @Serializable data object RegisterDone : Config
     }
 }
 
-enum class PlaceholderKind { Main, Unlock, Contact }
+enum class PlaceholderKind { Main, Contact }
+
+/** Default for tests and previews: nothing is persisted. */
+internal class InMemoryLanguageStore : LanguageStore {
+    private var code: String? = null
+
+    override suspend fun load(): String? = code
+
+    override suspend fun save(code: String) {
+        this.code = code
+    }
+}
+
+private val MIN_SPLASH = 1200.milliseconds
 
 /** Builds the root from the Koin graph started by [org.tlife.electronicpolicy.di.initKoin]. */
 fun createRootComponent(componentContext: ComponentContext): RootComponent {
@@ -272,5 +323,7 @@ fun createRootComponent(componentContext: ComponentContext): RootComponent {
         authFactory = koin.get(),
         consentFactory = koin.get(),
         isDebug = koin.get<AppConfig>().isDebug,
+        messages = koin.get(),
+        locale = koin.get(),
     )
 }

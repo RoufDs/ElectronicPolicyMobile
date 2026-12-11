@@ -29,8 +29,6 @@ import org.tlife.electronicpolicy.core.resources.action_retry
 import org.tlife.electronicpolicy.core.resources.error_reference
 import org.tlife.electronicpolicy.core.resources.state_loading
 
-private const val ERROR_BACKGROUND_ALPHA = 0.08f
-
 /**
  * Error message with the backend's correlationId as "รหัสอ้างอิง" (so the customer can quote it to
  * the Call Center) and an optional retry.
@@ -47,7 +45,7 @@ fun ErrorPanel(
         modifier =
             modifier
                 .fillMaxWidth()
-                .background(colors.bad.copy(alpha = ERROR_BACKGROUND_ALPHA), TLifeTheme.shapes.input)
+                .background(colors.errBackground, TLifeTheme.shapes.alert)
                 .padding(horizontal = 12.dp, vertical = 10.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -57,7 +55,7 @@ fun ErrorPanel(
             Text(
                 text = stringResource(Res.string.error_reference, reference),
                 style = TLifeTheme.typography.caption,
-                color = colors.textSecondary,
+                color = colors.bad,
             )
         }
         if (onRetry != null) {

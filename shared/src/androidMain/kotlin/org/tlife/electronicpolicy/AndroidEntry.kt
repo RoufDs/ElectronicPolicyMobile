@@ -4,8 +4,10 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import com.arkivanov.decompose.defaultComponentContext
 import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.core.security.biometric.AndroidBiometricAuthenticator
 import org.tlife.electronicpolicy.di.initKoin
 import org.tlife.electronicpolicy.root.RootComponent
@@ -13,7 +15,16 @@ import org.tlife.electronicpolicy.root.createRootComponent
 
 /** Call once from Application.onCreate. */
 fun Application.startTLife(config: AppConfig) {
-    initKoin(config) { androidContext(this@startTLife) }
+    initKoin(config) {
+        androidContext(this@startTLife)
+        modules(
+            module {
+                single<LanguageApplier> {
+                    AndroidLanguageApplier(this@startTLife).also { registerActivityLifecycleCallbacks(it) }
+                }
+            },
+        )
+    }
 }
 
 /**

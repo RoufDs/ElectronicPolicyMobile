@@ -25,13 +25,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.tlife.electronicpolicy.core.designsystem.component.BottomActionBar
 import org.tlife.electronicpolicy.core.designsystem.component.ErrorPanel
 import org.tlife.electronicpolicy.core.designsystem.component.FullScreenLoading
-import org.tlife.electronicpolicy.core.designsystem.component.IconTile
+import org.tlife.electronicpolicy.core.designsystem.component.HeroIconCircle
 import org.tlife.electronicpolicy.core.designsystem.component.OtpCodeField
+import org.tlife.electronicpolicy.core.designsystem.component.OutlinedPillButton
 import org.tlife.electronicpolicy.core.designsystem.component.PrimaryButton
 import org.tlife.electronicpolicy.core.designsystem.component.ScreenMessage
 import org.tlife.electronicpolicy.core.designsystem.component.StepProgress
@@ -44,6 +46,7 @@ import org.tlife.electronicpolicy.core.designsystem.theme.TLifeTheme
 import org.tlife.electronicpolicy.core.resources.Res
 import org.tlife.electronicpolicy.core.resources.otp_back_to_register
 import org.tlife.electronicpolicy.core.resources.otp_confirm
+import org.tlife.electronicpolicy.core.resources.otp_expires_in
 import org.tlife.electronicpolicy.core.resources.otp_reference
 import org.tlife.electronicpolicy.core.resources.otp_resend
 import org.tlife.electronicpolicy.core.resources.otp_resend_countdown
@@ -145,16 +148,22 @@ private fun OtpBody(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(TLifeSpacing.xs),
         ) {
-            IconTile(icon = TLifeIcons.Phone, size = 64, modifier = Modifier.padding(bottom = TLifeSpacing.sm))
+            HeroIconCircle(icon = TLifeIcons.Lock, modifier = Modifier.padding(bottom = TLifeSpacing.sm))
             Text(
-                text = stringResource(Res.string.otp_sent_to, state.maskedPhone),
-                style = typography.headline,
+                text = stringResource(Res.string.otp_sent_to),
+                style = typography.bodyLarge,
+                color = colors.text,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = state.maskedPhone,
+                style = typography.headline.copy(fontSize = 20.sp),
                 color = colors.text,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = stringResource(Res.string.otp_reference, state.reference, state.validityMinutes),
+                text = stringResource(Res.string.otp_reference, state.reference),
                 style = typography.body,
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,
@@ -170,6 +179,12 @@ private fun OtpBody(
             focusRequester = focusRequester,
             modifier = Modifier.padding(horizontal = TLifeSpacing.sm),
         )
+        Text(
+            text = stringResource(Res.string.otp_expires_in, state.expiryCountdown),
+            style = typography.body,
+            color = colors.primary,
+            textAlign = TextAlign.Center,
+        )
         state.error?.let { error ->
             ErrorPanel(message = stringResource(error.message), reference = error.reference)
         }
@@ -181,12 +196,11 @@ private fun OtpBody(
                 textAlign = TextAlign.Center,
             )
         }
-        TextActionButton(
+        OutlinedPillButton(
             text = stringResource(Res.string.otp_resend),
             onClick = { onIntent(OtpStore.Intent.Resend) },
             enabled = state.canResend,
-            color = colors.primary,
-            underline = true,
+            small = true,
         )
     }
 }

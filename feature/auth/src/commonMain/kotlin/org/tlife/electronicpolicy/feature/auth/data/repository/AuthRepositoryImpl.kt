@@ -18,7 +18,9 @@ import org.tlife.electronicpolicy.feature.auth.data.remote.dto.TokenPairDto
 import org.tlife.electronicpolicy.feature.auth.data.remote.dto.VerifyCustomerRequestDto
 import org.tlife.electronicpolicy.feature.auth.data.remote.dto.VerifyOtpRequestDto
 import org.tlife.electronicpolicy.feature.auth.domain.model.CustomerIdentity
+import org.tlife.electronicpolicy.feature.auth.domain.model.DocumentType
 import org.tlife.electronicpolicy.feature.auth.domain.model.OtpSession
+import org.tlife.electronicpolicy.feature.auth.domain.model.RegistrationDraft
 import org.tlife.electronicpolicy.feature.auth.domain.repository.AuthRepository
 import kotlin.concurrent.Volatile
 import kotlin.coroutines.cancellation.CancellationException
@@ -29,18 +31,29 @@ internal class AuthRepositoryImpl(
     private val session: SessionManager,
     private val mapper: Mapper<OtpChallengeDto, OtpSession>,
     private val idempotencyKeys: IdempotencyKeys = IdempotencyKeys(),
+    private val draft: RegistrationDraft = RegistrationDraft(),
 ) : AuthRepository {
     /** Memory only: the OTP challenge must not outlive the process (no PII in saved state). */
     @Volatile
     private var otpSession: OtpSession? = null
 
     override suspend fun requestOtp(identity: CustomerIdentity): AppResult<OtpSession> {
-        val body = VerifyCustomerRequestDto(citizenId = identity.citizenId, mobileNo = identity.mobile)
+        val body =
+            VerifyCustomerRequestDto(
+                docType = identity.documentType.wireName(),
+                docNo = identity.documentNo,
+                birthDate = identity.birthDate.toIso(),
+                mobileNo = identity.mobile,
+            )
+        val fingerprint = "${body.docType}|${body.docNo}|${body.birthDate}|${body.mobileNo}"
         return idempotencyKeys
-            .submit(VERIFY_CUSTOMER, fingerprint = "${identity.citizenId}|${identity.mobile}") { key ->
+            .submit(VERIFY_CUSTOMER, fingerprint = fingerprint) { key ->
                 api.verifyCustomer(body, key)
             }.map(mapper::map)
-            .onSuccess { otpSession = it }
+            .onSuccess {
+                otpSession = it
+                draft.birthDate = identity.birthDate
+            }
     }
 
     override suspend fun resendOtp(): AppResult<OtpSession> {
@@ -81,6 +94,12 @@ internal class AuthRepositoryImpl(
             throw e
         } catch (e: Exception) {
             AppResult.Failure(AppError.Local(e::class.simpleName ?: "token storage"))
+        }
+
+    private fun DocumentType.wireName(): String =
+        when (this) {
+            DocumentType.CitizenId -> "CITIZEN_ID"
+            DocumentType.Passport -> "PASSPORT"
         }
 
     private fun noSession(): AppResult.Failure = AppResult.Failure(AppError.Local("no OTP session"))

@@ -13,17 +13,28 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Radii from the design: card 16 · policy card 20 · input 12 · pill buttons. */
+/** Radii from the V6 design: card 16 · policy card 20 · input 14 · header 26 · sheet 28 · modal 24 · pill buttons. */
 @Immutable
 data class TLifeShapes(
     val card: RoundedCornerShape = RoundedCornerShape(16.dp),
     val policyCard: RoundedCornerShape = RoundedCornerShape(20.dp),
-    val input: RoundedCornerShape = RoundedCornerShape(12.dp),
+    val input: RoundedCornerShape = RoundedCornerShape(14.dp),
     val iconTile: RoundedCornerShape = RoundedCornerShape(12.dp),
     val logo: RoundedCornerShape = RoundedCornerShape(28.dp),
     /** Large illustration tile (05b face / fingerprint offer). */
     val heroTile: RoundedCornerShape = RoundedCornerShape(36.dp),
     val pill: RoundedCornerShape = RoundedCornerShape(percent = 50),
+    /** V6 white bottom sheet over a hero (top corners 28). */
+    val sheet: RoundedCornerShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    /** V6 header slab (bottom corners 26). */
+    val hero: RoundedCornerShape = RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp),
+    /** V6 white foot that holds the primary button (top corners 24). */
+    val foot: RoundedCornerShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    /** V6 pill button (28) and alert / segmented control (14). */
+    val button: RoundedCornerShape = RoundedCornerShape(28.dp),
+    val alert: RoundedCornerShape = RoundedCornerShape(14.dp),
+    /** V6 centre modal card. */
+    val modal: RoundedCornerShape = RoundedCornerShape(24.dp),
 )
 
 object TLifeSpacing {

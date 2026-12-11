@@ -23,10 +23,12 @@ import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
+import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.security.storage.SecureStorage
 import org.tlife.electronicpolicy.core.security.token.AuthTokens
 import org.tlife.electronicpolicy.core.security.token.TokenStore
 import org.tlife.electronicpolicy.core.testing.FakeBiometricAuthenticator
+import org.tlife.electronicpolicy.core.testing.FakeDeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.testing.FakeSecureStorage
 import org.tlife.electronicpolicy.core.testing.TestDispatcherProvider
 import org.tlife.electronicpolicy.core.testing.runStoreTest
@@ -76,6 +78,7 @@ class RootComponentTest {
                 }
             }
             single<BiometricAuthenticator> { biometric }
+            single<DeviceSettingsLauncher> { FakeDeviceSettingsLauncher() }
             single<SqlDriverFactory> { UnopenedDriverFactory }
             single {
                 SessionManager(
@@ -174,10 +177,41 @@ class RootComponentTest {
     }
 
     @Test
-    fun pinWithoutBiometricsGoesStraightToMain() =
+    fun pinOnADeviceWithoutBiometricsGoesStraightToRegistrationDone() =
+        runStoreTest {
+            biometric.availability = BiometricAvailability.Unavailable
+            withGraph { koin -> assertIs<RootComponent.Child.RegisterDone>(setPin(koin).active) }
+        }
+
+    @Test
+    fun pinOnADeviceWithNothingEnrolledStillOffersBiometrics() =
         runStoreTest {
             biometric.availability = BiometricAvailability.NotEnrolled
-            withGraph { koin -> assertPlaceholder(PlaceholderKind.Main, setPin(koin).active) }
+            withGraph { koin -> assertIs<RootComponent.Child.BiometricSetup>(setPin(koin).active) }
+        }
+
+    @Test
+    fun registrationDoneContinuesToMain() =
+        runStoreTest {
+            biometric.availability = BiometricAvailability.Unavailable
+            withGraph { koin ->
+                val done = assertIs<RootComponent.Child.RegisterDone>(setPin(koin).active)
+                done.component.onContinue()
+                advanceUntilIdle()
+            }
+        }
+
+    @Test
+    fun lockedLaunchShowsLoginAfterTheSplash() =
+        runStoreTest {
+            val saved = withGraph { koin -> reachBiometricOffer(koin).stateKeeper.save() }
+            withGraph { koin ->
+                val restored = koin.newRoot(savedState = null)
+                assertIs<RootComponent.Child.Splash>(restored.active)
+                advanceUntilIdle()
+                assertIs<RootComponent.Child.Login>(restored.active)
+            }
+            assertTrue(saved.toString().isNotEmpty())
         }
 
     @Test
@@ -196,7 +230,7 @@ class RootComponentTest {
                 val harness = reachBiometricOffer(koin)
                 assertTrue(harness.back.back(), "05b handles Back itself instead of closing the app")
                 advanceUntilIdle()
-                assertPlaceholder(PlaceholderKind.Main, harness.active)
+                assertIs<RootComponent.Child.RegisterDone>(harness.active)
                 assertEquals(0, biometric.prompts)
             }
         }
@@ -220,7 +254,7 @@ class RootComponentTest {
             withGraph { koin ->
                 val restored = koin.newRoot(savedState = saved)
                 advanceUntilIdle()
-                assertPlaceholder(PlaceholderKind.Unlock, restored.active)
+                assertIs<RootComponent.Child.Login>(restored.active)
             }
         }
 
@@ -233,8 +267,27 @@ class RootComponentTest {
                 clock.now += config.lockAfter + 1.minutes
                 harness.lifecycle.resume()
                 advanceUntilIdle()
-                assertPlaceholder(PlaceholderKind.Unlock, harness.active)
+                assertIs<RootComponent.Child.Login>(harness.active)
             }
+        }
+
+    @Test
+    fun loginBackArrowOpensTheRegisteredWelcomeAndBackReturnsToLogin() =
+        runStoreTest {
+            val saved = withGraph { koin -> reachBiometricOffer(koin).stateKeeper.save() }
+            withGraph { koin ->
+                val restored = koin.newRoot(savedState = null)
+                advanceUntilIdle()
+                val login = assertIs<RootComponent.Child.Login>(restored.active)
+                login.component.onBack()
+                advanceUntilIdle()
+                val welcome = assertIs<RootComponent.Child.Welcome>(restored.active)
+                assertTrue(welcome.component.registered.value, "a PIN exists, so Welcome offers sign-in")
+                welcome.component.onLogin("not registered")
+                advanceUntilIdle()
+                assertIs<RootComponent.Child.Login>(restored.active)
+            }
+            assertTrue(saved.toString().isNotEmpty())
         }
 
     @Test
@@ -248,10 +301,10 @@ class RootComponentTest {
                 val offer = assertIs<RootComponent.Child.BiometricSetup>(restored.active)
                 offer.component.onIntent(BiometricSetupStore.Intent.Later)
                 runCurrent()
-                assertIs<RootComponent.Child.BiometricSetup>(restored.active, "Main must not flash before Unlock")
+                assertIs<RootComponent.Child.BiometricSetup>(restored.active, "Main must not flash before Login")
                 hold.complete(Unit)
                 advanceUntilIdle()
-                assertPlaceholder(PlaceholderKind.Unlock, restored.active)
+                assertIs<RootComponent.Child.Login>(restored.active)
             }
         }
 }

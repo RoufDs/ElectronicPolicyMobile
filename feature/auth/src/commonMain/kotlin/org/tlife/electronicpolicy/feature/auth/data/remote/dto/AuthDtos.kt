@@ -5,7 +5,14 @@ import kotlinx.serialization.Serializable
 // Proposed contracts — confirm field names with API Core (OTP endpoints are not in the API list yet).
 
 @Serializable
-internal data class VerifyCustomerRequestDto(val citizenId: String, val mobileNo: String) {
+internal data class VerifyCustomerRequestDto(
+    /** "CITIZEN_ID" or "PASSPORT". */
+    val docType: String,
+    val docNo: String,
+    /** yyyy-MM-dd, CE. */
+    val birthDate: String,
+    val mobileNo: String,
+) {
     override fun toString(): String = "VerifyCustomerRequestDto(****)"
 }
 

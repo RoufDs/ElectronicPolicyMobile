@@ -18,6 +18,8 @@ interface ConsentStore : Store<ConsentStore.Intent, ConsentStore.State, ConsentS
 
         data class ToggleAccepted(val checked: Boolean) : Intent
 
+        data class ToggleMarketing(val checked: Boolean) : Intent
+
         data object Accept : Intent
 
         data object Retry : Intent
@@ -30,6 +32,7 @@ interface ConsentStore : Store<ConsentStore.Intent, ConsentStore.State, ConsentS
         val isAccepting: Boolean = false,
         val loadError: ErrorUi? = null,
         val acceptError: ErrorUi? = null,
+        val marketingOptIn: Boolean = false,
     ) {
         val selected: ConsentDocumentUi? get() = documents.getOrNull(selectedIndex)
 
@@ -51,14 +54,20 @@ interface ConsentStore : Store<ConsentStore.Intent, ConsentStore.State, ConsentS
 data class ConsentDocumentUi(
     val document: ConsentDocument,
     val shortName: StringResource,
-    val title: StringResource,
-    val meta: StringResource,
-    val body: StringResource,
-    val checkboxLabel: StringResource,
+    val blocks: List<ConsentBlock>,
+    val acceptLabel: List<LabelPart>,
     val readToEnd: Boolean = false,
     val checked: Boolean = false,
     val accepted: Boolean = false,
 )
+
+enum class ConsentBlockKind { Heading, Paragraph, Muted }
+
+/** One block of the document text. [arg] fills the single `%1$s` of [text] (the end line shows the version). */
+data class ConsentBlock(val kind: ConsentBlockKind, val text: StringResource, val arg: String? = null)
+
+/** A piece of the accept-checkbox label; [bold] pieces name the documents. */
+data class LabelPart(val text: StringResource, val bold: Boolean = false)
 
 internal sealed interface ConsentMsg {
     data object Loading : ConsentMsg
@@ -78,6 +87,8 @@ internal sealed interface ConsentMsg {
     data class Accepted(val index: Int) : ConsentMsg
 
     data class AcceptFailed(val error: ErrorUi) : ConsentMsg
+
+    data class MarketingChanged(val optIn: Boolean) : ConsentMsg
 }
 
 internal object ConsentReducer : Reducer<ConsentStore.State, ConsentMsg> {
@@ -124,6 +135,10 @@ internal object ConsentReducer : Reducer<ConsentStore.State, ConsentMsg> {
 
             is ConsentMsg.AcceptFailed -> {
                 copy(isAccepting = false, acceptError = msg.error)
+            }
+
+            is ConsentMsg.MarketingChanged -> {
+                copy(marketingOptIn = msg.optIn)
             }
         }
 

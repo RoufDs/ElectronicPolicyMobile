@@ -12,6 +12,7 @@ import org.tlife.electronicpolicy.core.common.result.AppResult
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
 import org.tlife.electronicpolicy.core.security.biometric.BiometricPromptText
+import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.security.pin.PinStore
 import org.tlife.electronicpolicy.core.security.storage.SecureStorage
 import org.tlife.electronicpolicy.core.security.token.AuthTokens
@@ -87,6 +88,17 @@ class FakeBiometricAuthenticator(
 
     companion object {
         val Cancelled: AppResult<Unit> = AppResult.Failure(AppError.Biometric(BiometricFailure.Cancelled))
+    }
+}
+
+/** Counts how often the device's biometric settings were opened; [result] is what the launcher reports. */
+class FakeDeviceSettingsLauncher(var result: Boolean = true) : DeviceSettingsLauncher {
+    var opened = 0
+        private set
+
+    override fun openBiometricSettings(): Boolean {
+        opened++
+        return result
     }
 }
 

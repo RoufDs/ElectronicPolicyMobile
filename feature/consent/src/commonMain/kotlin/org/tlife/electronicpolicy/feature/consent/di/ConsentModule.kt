@@ -9,6 +9,7 @@ import org.tlife.electronicpolicy.feature.consent.data.repository.ConsentReposit
 import org.tlife.electronicpolicy.feature.consent.domain.repository.ConsentRepository
 import org.tlife.electronicpolicy.feature.consent.domain.usecase.AcceptConsentUseCase
 import org.tlife.electronicpolicy.feature.consent.domain.usecase.GetPendingConsentsUseCase
+import org.tlife.electronicpolicy.feature.consent.domain.usecase.SaveMarketingOptInUseCase
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponentFactory
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentStoreFactory
@@ -16,9 +17,10 @@ import kotlin.time.Clock
 
 val consentModule: Module =
     module {
-        single<ConsentLocalDataSource> { SqlConsentLocalDataSource(db = get()) }
+        single<ConsentLocalDataSource> { SqlConsentLocalDataSource(db = get(), storage = get()) }
         single<ConsentRepository> { ConsentRepositoryImpl(local = get(), clock = Clock.System) }
         factory { GetPendingConsentsUseCase(repository = get(), dispatcher = get<DispatcherProvider>().io) }
+        factory { SaveMarketingOptInUseCase(repository = get(), dispatcher = get<DispatcherProvider>().io) }
         factory { AcceptConsentUseCase(repository = get(), dispatcher = get<DispatcherProvider>().io) }
         factory<ConsentComponentFactory> {
             ConsentComponentFactory { componentContext, nav ->
@@ -31,6 +33,7 @@ val consentModule: Module =
                             mainContext = get<DispatcherProvider>().main,
                             getPendingConsents = get(),
                             acceptConsent = get(),
+                            saveMarketingOptIn = get(),
                         ),
                     nav = nav,
                 )

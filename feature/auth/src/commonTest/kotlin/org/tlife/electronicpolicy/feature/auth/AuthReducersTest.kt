@@ -8,6 +8,7 @@ import org.tlife.electronicpolicy.core.resources.error_storage
 import org.tlife.electronicpolicy.core.resources.otp_error_invalid
 import org.tlife.electronicpolicy.core.resources.pin_error_mismatch
 import org.tlife.electronicpolicy.core.resources.register_error_mobile_invalid
+import org.tlife.electronicpolicy.feature.auth.domain.model.BirthDate
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupMsg
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupReducer
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupStore
@@ -44,7 +45,8 @@ class AuthReducersTest {
     fun registerSubmitNeedsCompleteFields() {
         val state =
             RegisterStore.State().on(
-                RegisterMsg.CitizenIdChanged("1101700203450"),
+                RegisterMsg.DocumentNoChanged("1101700203450"),
+                RegisterMsg.BirthDateChanged(BirthDate(1990, 5, 17), null),
                 RegisterMsg.MobileChanged("0891235678"),
             )
         assertTrue(state.canSubmit)
@@ -55,14 +57,15 @@ class AuthReducersTest {
     fun registerEditingClearsFieldErrorButLockStays() {
         val withError =
             RegisterStore.State().on(
-                RegisterMsg.FieldErrors(null, Res.string.register_error_mobile_invalid),
+                RegisterMsg.FieldErrors(null, null, Res.string.register_error_mobile_invalid),
             )
         assertNull(withError.on(RegisterMsg.MobileChanged("08")).mobileError)
 
         val locked =
             RegisterStore
                 .State(
-                    citizenId = "1101700203450",
+                    documentNo = "1101700203450",
+                    birthDate = BirthDate(1990, 5, 17),
                     mobile = "0891235678",
                 ).on(RegisterMsg.Locked(lockError))
         assertTrue(locked.isLocked)
@@ -72,7 +75,12 @@ class AuthReducersTest {
 
     @Test
     fun registerNonRetryableErrorBlocksUntilAFieldChanges() {
-        val filled = RegisterStore.State(citizenId = "1101700203450", mobile = "0891235678")
+        val filled =
+            RegisterStore.State(
+                documentNo = "1101700203450",
+                birthDate = BirthDate(1990, 5, 17),
+                mobile = "0891235678",
+            )
         val blocked = filled.on(RegisterMsg.Submitting, RegisterMsg.SubmitFailed(finalError))
         assertTrue(blocked.isBlockedUntilEdit)
         assertFalse(blocked.canSubmit)

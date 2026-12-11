@@ -6,22 +6,29 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.mvi.BaseExecutor
 import org.tlife.electronicpolicy.core.resources.Res
-import org.tlife.electronicpolicy.core.resources.consent_doc_app_usage_body
-import org.tlife.electronicpolicy.core.resources.consent_doc_app_usage_checkbox
-import org.tlife.electronicpolicy.core.resources.consent_doc_app_usage_meta
-import org.tlife.electronicpolicy.core.resources.consent_doc_app_usage_short
-import org.tlife.electronicpolicy.core.resources.consent_doc_app_usage_title
-import org.tlife.electronicpolicy.core.resources.consent_doc_claim_body
-import org.tlife.electronicpolicy.core.resources.consent_doc_claim_checkbox
-import org.tlife.electronicpolicy.core.resources.consent_doc_claim_meta
-import org.tlife.electronicpolicy.core.resources.consent_doc_claim_short
-import org.tlife.electronicpolicy.core.resources.consent_doc_claim_title
+import org.tlife.electronicpolicy.core.resources.consent_accept_prefix
+import org.tlife.electronicpolicy.core.resources.consent_and
+import org.tlife.electronicpolicy.core.resources.consent_doc_terms_short
+import org.tlife.electronicpolicy.core.resources.consent_end_of_document
 import org.tlife.electronicpolicy.core.resources.consent_error_load
+import org.tlife.electronicpolicy.core.resources.consent_privacy_heading
+import org.tlife.electronicpolicy.core.resources.consent_privacy_name
+import org.tlife.electronicpolicy.core.resources.consent_privacy_p1
+import org.tlife.electronicpolicy.core.resources.consent_privacy_p2
+import org.tlife.electronicpolicy.core.resources.consent_privacy_p3
+import org.tlife.electronicpolicy.core.resources.consent_terms_heading
+import org.tlife.electronicpolicy.core.resources.consent_terms_name
+import org.tlife.electronicpolicy.core.resources.consent_terms_p1
+import org.tlife.electronicpolicy.core.resources.consent_terms_p2
+import org.tlife.electronicpolicy.core.resources.consent_terms_p3
+import org.tlife.electronicpolicy.core.resources.consent_terms_p4
+import org.tlife.electronicpolicy.core.resources.consent_terms_p5
 import org.tlife.electronicpolicy.core.resources.toErrorUi
 import org.tlife.electronicpolicy.feature.consent.domain.model.ConsentDocument
 import org.tlife.electronicpolicy.feature.consent.domain.model.ConsentDocumentId
 import org.tlife.electronicpolicy.feature.consent.domain.usecase.AcceptConsentUseCase
 import org.tlife.electronicpolicy.feature.consent.domain.usecase.GetPendingConsentsUseCase
+import org.tlife.electronicpolicy.feature.consent.domain.usecase.SaveMarketingOptInUseCase
 import kotlin.coroutines.CoroutineContext
 
 internal class ConsentStoreFactory(
@@ -30,6 +37,7 @@ internal class ConsentStoreFactory(
     private val mainContext: CoroutineContext,
     private val getPendingConsents: GetPendingConsentsUseCase,
     private val acceptConsent: AcceptConsentUseCase,
+    private val saveMarketingOptIn: SaveMarketingOptInUseCase,
 ) {
     fun create(): ConsentStore =
         object :
@@ -72,6 +80,10 @@ internal class ConsentStoreFactory(
                     if (state.canCheck) dispatch(ConsentMsg.Checked(state.selectedIndex, intent.checked))
                 }
 
+                is ConsentStore.Intent.ToggleMarketing -> {
+                    dispatch(ConsentMsg.MarketingChanged(intent.checked))
+                }
+
                 ConsentStore.Intent.Accept -> {
                     accept()
                 }
@@ -97,6 +109,14 @@ internal class ConsentStoreFactory(
             }
         }
 
+        /** Last document accepted: store the optional marketing choice (a failure must not block onboarding). */
+        private fun finish() {
+            launchResult(
+                onError = { publish(ConsentStore.Label.AllAccepted) },
+                block = { saveMarketingOptIn(state().marketingOptIn) },
+            ) { publish(ConsentStore.Label.AllAccepted) }
+        }
+
         private fun accept() {
             val state = state()
             val selected = state.selected ?: return
@@ -108,34 +128,42 @@ internal class ConsentStoreFactory(
                 block = { acceptConsent(selected.document) },
             ) {
                 dispatch(ConsentMsg.Accepted(index))
-                if (state().documents.all { it.accepted }) publish(ConsentStore.Label.AllAccepted)
+                if (state().documents.all { it.accepted }) finish()
             }
         }
     }
 }
 
-/** Domain document -> UI model with its bundled texts. */
+/** Domain document -> UI model with its bundled texts (copied from the V6 demo, `termsText()`). */
 internal fun toUi(document: ConsentDocument): ConsentDocumentUi =
     when (document.id) {
-        ConsentDocumentId.AppUsage -> {
+        ConsentDocumentId.TermsAndPrivacy -> {
             ConsentDocumentUi(
                 document = document,
-                shortName = Res.string.consent_doc_app_usage_short,
-                title = Res.string.consent_doc_app_usage_title,
-                meta = Res.string.consent_doc_app_usage_meta,
-                body = Res.string.consent_doc_app_usage_body,
-                checkboxLabel = Res.string.consent_doc_app_usage_checkbox,
-            )
-        }
-
-        ConsentDocumentId.Claim -> {
-            ConsentDocumentUi(
-                document = document,
-                shortName = Res.string.consent_doc_claim_short,
-                title = Res.string.consent_doc_claim_title,
-                meta = Res.string.consent_doc_claim_meta,
-                body = Res.string.consent_doc_claim_body,
-                checkboxLabel = Res.string.consent_doc_claim_checkbox,
+                shortName = Res.string.consent_doc_terms_short,
+                blocks = termsBlocks(document.version),
+                acceptLabel =
+                    listOf(
+                        LabelPart(Res.string.consent_accept_prefix),
+                        LabelPart(Res.string.consent_terms_name, bold = true),
+                        LabelPart(Res.string.consent_and),
+                        LabelPart(Res.string.consent_privacy_name, bold = true),
+                    ),
             )
         }
     }
+
+private fun termsBlocks(version: String): List<ConsentBlock> =
+    listOf(
+        ConsentBlock(ConsentBlockKind.Heading, Res.string.consent_terms_heading),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_terms_p1),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_terms_p2),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_terms_p3),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_terms_p4),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_terms_p5),
+        ConsentBlock(ConsentBlockKind.Heading, Res.string.consent_privacy_heading),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_privacy_p1),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_privacy_p2),
+        ConsentBlock(ConsentBlockKind.Paragraph, Res.string.consent_privacy_p3),
+        ConsentBlock(ConsentBlockKind.Muted, Res.string.consent_end_of_document, version),
+    )

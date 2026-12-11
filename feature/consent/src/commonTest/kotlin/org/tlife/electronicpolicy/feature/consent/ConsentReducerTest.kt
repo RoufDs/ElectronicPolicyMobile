@@ -17,8 +17,8 @@ import kotlin.test.assertTrue
 class ConsentReducerTest {
     private val docs =
         listOf(
-            toUi(ConsentDocument(ConsentDocumentId.AppUsage, "2")),
-            toUi(ConsentDocument(ConsentDocumentId.Claim, "1")),
+            toUi(ConsentDocument(ConsentDocumentId.TermsAndPrivacy, "1.1")),
+            toUi(ConsentDocument(ConsentDocumentId.TermsAndPrivacy, "1.2")),
         )
 
     private fun ConsentStore.State.apply(vararg msgs: ConsentMsg): ConsentStore.State =

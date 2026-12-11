@@ -38,25 +38,15 @@
 
     <!-- 02 Consent -->
     <string name="consent_title">ข้อตกลงและเงื่อนไข</string>
-    <string name="consent_counter">ฉบับที่ %1$d จาก %2$d · อ่านให้จบเพื่อยอมรับ</string>
+    <string name="consent_counter">ฉบับที่ %1$d จาก %2$d</string>
     <string name="consent_tab_label">%1$d. %2$s</string>
-    <string name="consent_read_to_end_hint">เลื่อนอ่านให้จบก่อน จึงจะยอมรับได้</string>
+    <string name="consent_read_to_end_hint">กรุณาเลื่อนอ่านจนจบ เพื่อกดยอมรับ</string>
     <string name="consent_accept_next">ยอมรับและไปฉบับถัดไป</string>
-    <string name="consent_accept_last">ยอมรับ</string>
+    <string name="consent_accept_last">ยอมรับและดำเนินการต่อ</string>
     <string name="consent_error_load">โหลดข้อตกลงไม่สำเร็จ</string>
-    <string name="consent_doc_app_usage_short">การใช้แอป</string>
-    <string name="consent_doc_app_usage_title">เงื่อนไขการใช้งานแอป T Life</string>
-    <string name="consent_doc_app_usage_meta">ฉบับที่ 2 · มีผล 1 พ.ย. 2569</string>
-    <string name="consent_doc_app_usage_body">[เนื้อหาข้อตกลงจริงจากฝ่ายกฎหมาย]\n\nข้อ 1. ผู้ใช้ต้องเก็บรหัส PIN และ OTP เป็นความลับ\n\nข้อ 2. ธุรกรรมที่ทำผ่านแอปมีผลตามกฎหมายว่าด้วยธุรกรรมทางอิเล็กทรอนิกส์\n\nข้อ 3. บริษัทเก็บและใช้ข้อมูลส่วนบุคคลตามประกาศความเป็นส่วนตัว</string>
-    <string name="consent_doc_app_usage_checkbox">ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการใช้งานแอป</string>
-    <string name="consent_doc_claim_short">การแจ้งเคลม</string>
-    <string name="consent_doc_claim_title">เงื่อนไขการแจ้งเคลมผ่านแอป T Life</string>
-    <string name="consent_doc_claim_meta">ฉบับที่ 1 · มีผล 1 พ.ย. 2569</string>
-    <string name="consent_doc_claim_body">[เนื้อหาข้อตกลงจริงจากฝ่ายกฎหมาย]</string>
-    <string name="consent_doc_claim_checkbox">ข้าพเจ้าได้อ่านและยอมรับเงื่อนไขการแจ้งเคลม</string>
 
     <!-- 03 Register -->
-    <string name="register_title">ยืนยันตัวตน</string>
+    <string name="register_title">ลงทะเบียน</string>
     <string name="register_heading">กรอกข้อมูลผู้เอาประกัน</string>
     <string name="register_subtitle">ระบบจะตรวจว่าเป็นลูกค้า T Life แล้วส่ง OTP ไปที่เบอร์มือถือ</string>
     <string name="register_citizen_id_label">เลขบัตรประชาชน</string>
@@ -68,16 +58,16 @@
     <string name="register_error_citizen_id_length">กรุณากรอกเลขบัตรประชาชนให้ครบ 13 หลัก</string>
     <string name="register_error_citizen_id_invalid">เลขบัตรประชาชนไม่ถูกต้อง</string>
     <string name="register_error_mobile_invalid">กรุณากรอกเบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 06, 08 หรือ 09</string>
-    <string name="register_error_customer_not_found">ไม่พบข้อมูลลูกค้าที่ตรงกับเลขบัตรและเบอร์มือถือนี้</string>
+    <string name="register_error_customer_not_found">ไม่พบข้อมูลลูกค้าที่ตรงกับข้อมูลที่กรอก</string>
 
     <!-- 04 OTP -->
-    <string name="otp_title">กรอกรหัส OTP</string>
-    <string name="otp_sent_to">ส่งรหัสไปที่ %1$s</string>
-    <string name="otp_reference">รหัสอ้างอิง %1$s · ใช้ได้ภายใน %2$d นาที</string>
+    <string name="otp_title">ยืนยันรหัส OTP</string>
+    <string name="otp_sent_to">รหัส OTP ถูกส่งไปที่เบอร์มือถือ</string>
+    <string name="otp_reference">รหัสอ้างอิง (Ref.) %1$s</string>
     <string name="otp_field_description">รหัส OTP 6 หลัก</string>
     <string name="otp_digit_description">หลักที่ %1$d</string>
     <string name="otp_resend_countdown">ไม่ได้รับรหัส? ขอรหัสใหม่ได้ใน %1$s</string>
-    <string name="otp_resend">ส่งรหัสอีกครั้ง</string>
+    <string name="otp_resend">ขอรหัส OTP ใหม่</string>
     <string name="otp_resent">ส่งรหัสใหม่แล้ว</string>
     <string name="otp_confirm">ยืนยัน</string>
     <string name="otp_error_invalid">รหัส OTP ไม่ถูกต้อง กรุณาลองอีกครั้ง</string>
@@ -89,24 +79,24 @@
     <string name="pin_title">ตั้งรหัส PIN</string>
     <string name="pin_heading_enter">ตั้งรหัส PIN 6 หลัก</string>
     <string name="pin_heading_confirm">ยืนยันรหัส PIN อีกครั้ง</string>
-    <string name="pin_rule">ใช้ทุกครั้งที่เปิดแอป ห้ามเป็นเลขเรียงหรือซ้ำกัน</string>
+    <string name="pin_rule">ห้ามใช้เลขซ้ำ เลขเรียง หรือวันเกิดของท่าน</string>
     <string name="pin_progress_description">กรอกแล้ว %1$d จาก %2$d หลัก</string>
-    <string name="pin_face_button">ใช้สแกนใบหน้า</string>
+    <string name="pin_face_button">ใช้ใบหน้าหรือลายนิ้วมือ</string>
     <string name="pin_delete">ลบ</string>
-    <string name="pin_error_weak">รหัส PIN ห้ามเป็นเลขเรียงหรือเลขเดียวกันทั้งหมด</string>
-    <string name="pin_error_mismatch">รหัส PIN ไม่ตรงกัน กรุณาตั้งใหม่</string>
+    <string name="pin_error_weak">รหัส PIN เดาง่ายเกินไป (ห้ามใช้เลขซ้ำ เลขเรียง หรือวันเกิด)</string>
+    <string name="pin_error_mismatch">รหัส PIN ไม่ตรงกัน กรุณาตั้งใหม่อีกครั้ง</string>
     <string name="biometric_prompt_title">ยืนยันตัวตน</string>
     <string name="biometric_prompt_subtitle">ใช้ใบหน้าหรือลายนิ้วมือแทนการกรอก PIN เมื่อเปิดแอป T Life</string>
 
     <!-- 05b Face / fingerprint offer (after the PIN is saved) -->
     <string name="biometric_setup_pin_done">ตั้งรหัส PIN เรียบร้อย</string>
-    <string name="biometric_setup_title">เปิดใช้สแกนใบหน้าหรือลายนิ้วมือ?</string>
-    <string name="biometric_setup_subtitle">เข้าแอปได้เร็วขึ้นโดยไม่ต้องกรอก PIN ทุกครั้ง</string>
+    <string name="biometric_setup_title">เปิดใช้ Face ID / Fingerprint ?</string>
+    <string name="biometric_setup_subtitle">เข้าสู่ระบบได้รวดเร็วขึ้น และยังใช้รหัส PIN ได้เมื่อสแกนไม่ผ่าน\nบริษัทไม่จัดเก็บข้อมูลใบหน้าหรือลายนิ้วมือของท่าน ระบบใช้การยืนยันของมือถือเท่านั้น</string>
     <string name="biometric_setup_benefit_fast">ปลดล็อกแอปและยืนยันตัวตนในไม่กี่วินาที</string>
     <string name="biometric_setup_benefit_private">ข้อมูลใบหน้าและลายนิ้วมืออยู่ในเครื่องของคุณ ไม่ถูกส่งให้ T Life</string>
     <string name="biometric_setup_benefit_fallback">ใช้ PIN ได้เสมอถ้าสแกนไม่ผ่าน</string>
     <string name="biometric_setup_enable">เปิดใช้งาน</string>
-    <string name="biometric_setup_later">ไว้ทีหลัง</string>
+    <string name="biometric_setup_later">ไว้ภายหลัง</string>
     <string name="biometric_setup_footnote">เปลี่ยนได้ทุกเมื่อที่ บัญชี › สแกนใบหน้า/ลายนิ้วมือ</string>
 
     <!-- Placeholders (screens outside section 1) -->
@@ -116,4 +106,93 @@
     <string name="placeholder_body">หน้านี้อยู่ระหว่างพัฒนา</string>
     <string name="placeholder_continue_debug">ไปต่อ (debug)</string>
     <string name="placeholder_reset_debug">ล้างข้อมูลและเริ่มใหม่ (debug)</string>
+
+    <!-- V6: Splash -->
+    <string name="splash_checking">กำลังตรวจสอบเวอร์ชัน App และความปลอดภัยของเครื่อง…</string>
+    <string name="splash_checking_description">กำลังตรวจสอบ</string>
+
+    <!-- V6: Welcome carousel -->
+    <string name="welcome_slide1_title">ดูแลกรมธรรม์ของคุณ\nได้ทุกที่ ทุกเวลา</string>
+    <string name="welcome_slide1_subtitle">ดูข้อมูลกรมธรรม์ บัตรกรมธรรม์ และ E-Policy ครบในแอปเดียว</string>
+    <string name="welcome_slide2_title">เคลมออนไลน์\nง่ายใน 5 ขั้นตอน</string>
+    <string name="welcome_slide2_subtitle">ถ่ายรูปเอกสาร ส่งเคลม และติดตามสถานะได้ทันที</string>
+    <string name="welcome_slide3_title">ชำระเบี้ยด้วย QR\nสะดวก ปลอดภัย</string>
+    <string name="welcome_slide3_subtitle">แจ้งเตือนก่อนครบกำหนด พร้อมใบเสร็จอิเล็กทรอนิกส์</string>
+    <string name="welcome_register">ลงทะเบียน</string>
+    <string name="welcome_link_hospital">โรงพยาบาลคู่สัญญา</string>
+    <string name="welcome_link_buy">ซื้อประกันออนไลน์</string>
+    <string name="welcome_pager_description">สไลด์ที่ %1$d จาก %2$d</string>
+    <string name="welcome_footer">บริษัท ที ไลฟ์ ประกันชีวิต จำกัด (มหาชน)</string>
+
+    <!-- V6: Register (document type, passport, date of birth) -->
+    <string name="register_doc_type_label">ประเภทเอกสารแสดงตน</string>
+    <string name="register_doc_citizen_id">บัตรประชาชน</string>
+    <string name="register_doc_passport">Passport</string>
+    <string name="register_passport_label">เลข Passport</string>
+    <string name="register_passport_helper">ตัวอักษรภาษาอังกฤษและตัวเลข 6–12 ตัว</string>
+    <string name="register_error_passport_invalid">เลข Passport ต้องเป็นตัวอักษรภาษาอังกฤษและตัวเลข 6–12 ตัว</string>
+    <string name="register_birth_date_label">วัน/เดือน/ปีเกิด</string>
+    <string name="register_birth_date_placeholder">เลือกวันเกิด</string>
+    <string name="register_birth_date_helper">แสดงเป็นปี พ.ศ.</string>
+    <string name="register_birth_date_confirm">ตกลง</string>
+    <string name="register_error_birth_date_invalid">วันเกิดไม่ถูกต้อง</string>
+    <string name="register_error_birth_date_future">วันเกิดต้องไม่เกินวันนี้</string>
+
+    <!-- 05b: device has no face / fingerprint enrolled yet -->
+    <string name="biometric_settings_title">ยังไม่ได้ตั้งค่าในเครื่อง</string>
+    <string name="biometric_settings_body">เครื่องนี้ยังไม่ได้ลงทะเบียนใบหน้าหรือลายนิ้วมือ ไปตั้งค่าในเครื่องก่อน แล้วกลับมาที่แอปเพื่อเปิดใช้งาน</string>
+    <string name="biometric_settings_confirm">ไปตั้งค่า</string>
+
+    <!-- V6: Registration done -->
+    <string name="regdone_title">ลงทะเบียนสำเร็จ</string>
+    <string name="regdone_body">บริษัทได้ส่ง SMS และ Email แจ้งการลงทะเบียนใช้งาน App\nหากท่านไม่ได้ทำรายการเอง กรุณาติดต่อบริษัททันที</string>
+    <string name="regdone_continue">เข้าสู่ระบบ</string>
+
+    <!-- V6: Login (unlock) -->
+    <string name="login_greeting">สวัสดี</string>
+    <string name="login_hint">กรอกรหัส PIN 6 หลักเพื่อเข้าสู่ระบบ</string>
+    <string name="login_error_wrong">รหัส PIN ไม่ถูกต้อง คุณสามารถลองได้อีก %1$d ครั้ง</string>
+    <string name="login_forgot">ลืมรหัส PIN?</string>
+    <string name="login_forgot_title">ลืมรหัส PIN?</string>
+    <string name="login_forgot_body">ต้องลงทะเบียนใหม่เพื่อตั้งรหัส PIN ใหม่ กรมธรรม์ของคุณไม่ได้รับผลกระทบ</string>
+    <string name="login_forgot_confirm">ลงทะเบียนใหม่</string>
+    <string name="login_too_many_title">รหัส PIN ผิดเกินจำนวนครั้งที่กำหนด</string>
+    <string name="login_too_many_body">คุณใส่รหัส PIN ผิดเกินจำนวนครั้งที่กำหนด กรุณาลงทะเบียนใหม่</string>
+    <string name="login_biometric_failed">สแกนไม่ผ่าน กรุณาใช้รหัส PIN</string>
+    <string name="step_label">ขั้นตอนที่ %1$d / %2$d</string>
+    <string name="step_label_named">ขั้นตอนที่ %1$d / %2$d %3$s</string>
+    <string name="step_name_identity">ยืนยันตัวตน</string>
+    <string name="biometric_screen_title">เข้าสู่ระบบด้วย Biometric</string>
+    <string name="register_locked">ระงับการลงทะเบียนชั่วคราว 30 นาที เนื่องจากกรอก OTP ผิดหรือขอรหัสใหม่เกินกำหนด</string>
+    <string name="register_call_center_hint">หากข้อมูลของท่านเปลี่ยนแปลง กรุณาติดต่อ Call Center เพื่อปรับปรุงข้อมูล</string>
+    <string name="register_call_center_action">โทร Call Center</string>
+    <string name="register_fill_all_hint">กรุณากรอกข้อมูลให้ครบถ้วน</string>
+    <string name="otp_expires_in">รหัสหมดอายุใน %1$s</string>
+    <string name="login_avatar_initial">T</string>
+    <string name="push_time_now">ตอนนี้</string>
+    <string name="welcome_login">เข้าสู่ระบบ</string>
+    <string name="welcome_login_first">กรุณาลงทะเบียนก่อนเข้าสู่ระบบครั้งแรก</string>
+    <string name="consent_read_done">อ่านจนจบแล้ว</string>
+    <string name="consent_marketing">ยินยอมให้บริษัทส่งข่าวสาร สิทธิประโยชน์ และข้อเสนอทางการตลาด</string>
+    <string name="consent_marketing_optional">(ไม่บังคับ ไม่มีผลต่อการลงทะเบียน)</string>
+    <string name="consent_doc_terms_short">ข้อตกลงและนโยบาย</string>
+    <string name="consent_terms_heading">ข้อตกลงและเงื่อนไขการใช้บริการ T Life Mobile Application (ตัวอย่าง)</string>
+    <string name="consent_terms_p1">1. ผู้ใช้บริการต้องเป็นผู้เอาประกันภัยหรือผู้ถือกรมธรรม์ของบริษัท และลงทะเบียนด้วยข้อมูลที่ตรงกับข้อมูลที่ให้ไว้กับบริษัท</string>
+    <string name="consent_terms_p2">2. ผู้ใช้บริการต้องเก็บรักษารหัส PIN และอุปกรณ์มือถือของตนเป็นความลับ ไม่เปิดเผยให้บุคคลอื่นทราบ</string>
+    <string name="consent_terms_p3">3. การยืนยันรายการด้วยรหัส OTP หรือรหัส PIN ถือเป็นการลงลายมือชื่ออิเล็กทรอนิกส์ของผู้ใช้บริการ</string>
+    <string name="consent_terms_p4">4. ข้อมูลที่แสดงใน App เป็นข้อมูล ณ วันที่ระบุ หากมีข้อแตกต่าง ให้ถือตามข้อมูลในกรมธรรม์และระบบของบริษัท</string>
+    <string name="consent_terms_p5">5. บริษัทอาจปรับปรุงบริการ และจะแจ้งให้ผู้ใช้บริการทราบผ่าน App</string>
+    <string name="consent_privacy_heading">นโยบายคุ้มครองข้อมูลส่วนบุคคล (Privacy Notice) (ตัวอย่าง)</string>
+    <string name="consent_privacy_p1">บริษัทเก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของท่านเพื่อให้บริการตามสัญญาประกันภัย การพิจารณาสินไหม และการปฏิบัติตามกฎหมาย ข้อมูลสุขภาพจะเก็บและใช้เมื่อได้รับความยินยอมโดยชัดแจ้งจากท่านเท่านั้น</string>
+    <string name="consent_privacy_p2">ท่านมีสิทธิเข้าถึง แก้ไข ลบ คัดค้าน หรือถอนความยินยอมตามที่กฎหมายกำหนด โดยติดต่อบริษัทผ่านช่องทางในเมนูติดต่อเรา</string>
+    <string name="consent_privacy_p3">บริษัทเก็บรักษาข้อมูลตลอดระยะเวลาที่จำเป็นตามวัตถุประสงค์และตามอายุความตามกฎหมาย</string>
+    <string name="consent_end_of_document">— สิ้นสุดเอกสาร (เวอร์ชัน %1$s) —</string>
+    <string name="consent_accept_prefix">ข้าพเจ้าได้อ่านและยอมรับ </string>
+    <string name="consent_terms_name">ข้อตกลงและเงื่อนไขการใช้บริการ</string>
+    <string name="consent_and"> และ </string>
+    <string name="consent_privacy_name">นโยบายคุ้มครองข้อมูลส่วนบุคคล</string>
+    <string name="welcome_register_again">ลงทะเบียนใหม่</string>
+    <string name="welcome_register_again_title">ลงทะเบียนใหม่?</string>
+    <string name="welcome_register_again_body">ข้อมูลการลงทะเบียนและรหัส PIN บนเครื่องนี้จะถูกลบ กรมธรรม์ของคุณไม่ได้รับผลกระทบ</string>
+    <string name="welcome_version">เวอร์ชัน %1$s</string>
 </resources>

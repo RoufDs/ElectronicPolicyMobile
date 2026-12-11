@@ -3,10 +3,13 @@ package org.tlife.electronicpolicy
 import androidx.compose.ui.window.ComposeUIViewController
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.ApplicationLifecycle
+import org.koin.dsl.module
 import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.di.initKoin
 import org.tlife.electronicpolicy.root.RootComponent
 import org.tlife.electronicpolicy.root.createRootComponent
+import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 import kotlin.experimental.ExperimentalNativeApi
 
@@ -25,8 +28,10 @@ private object IosApp {
                 useMockBackend = isDebug,
                 // TODO: real API Core base URL per environment. Debug builds use the in-app mock backend.
                 baseUrl = "https://api.example.invalid/",
+                versionName =
+                    NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
             ),
-        )
+        ) { modules(module { single<LanguageApplier> { IosLanguageApplier } }) }
         createRootComponent(DefaultComponentContext(lifecycle = ApplicationLifecycle()))
     }
 }

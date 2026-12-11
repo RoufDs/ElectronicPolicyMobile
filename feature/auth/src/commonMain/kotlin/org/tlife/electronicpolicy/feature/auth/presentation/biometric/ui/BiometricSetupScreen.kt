@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,17 +25,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import org.tlife.electronicpolicy.core.designsystem.component.BottomActionBar
 import org.tlife.electronicpolicy.core.designsystem.component.FeatureRow
-import org.tlife.electronicpolicy.core.designsystem.component.IconTile
+import org.tlife.electronicpolicy.core.designsystem.component.HeroIconCircle
+import org.tlife.electronicpolicy.core.designsystem.component.OutlinedPillButton
 import org.tlife.electronicpolicy.core.designsystem.component.PrimaryButton
 import org.tlife.electronicpolicy.core.designsystem.component.StatusBarIcons
 import org.tlife.electronicpolicy.core.designsystem.component.SuccessBadge
+import org.tlife.electronicpolicy.core.designsystem.component.TLifeTopBar
 import org.tlife.electronicpolicy.core.designsystem.component.TextActionButton
 import org.tlife.electronicpolicy.core.designsystem.icon.TLifeIcons
 import org.tlife.electronicpolicy.core.designsystem.theme.TLifeSpacing
 import org.tlife.electronicpolicy.core.designsystem.theme.TLifeTheme
 import org.tlife.electronicpolicy.core.resources.Res
+import org.tlife.electronicpolicy.core.resources.action_cancel
+import org.tlife.electronicpolicy.core.resources.biometric_screen_title
+import org.tlife.electronicpolicy.core.resources.biometric_settings_body
+import org.tlife.electronicpolicy.core.resources.biometric_settings_confirm
+import org.tlife.electronicpolicy.core.resources.biometric_settings_title
 import org.tlife.electronicpolicy.core.resources.biometric_setup_benefit_fallback
 import org.tlife.electronicpolicy.core.resources.biometric_setup_benefit_fast
 import org.tlife.electronicpolicy.core.resources.biometric_setup_benefit_private
@@ -72,84 +82,87 @@ internal fun BiometricSetupScreen(
     val colors = TLifeTheme.colors
     val typography = TLifeTheme.typography
     StatusBarIcons(light = colors.isDark)
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(start = TLifeSpacing.xl, end = TLifeSpacing.xl, top = 40.dp, bottom = TLifeSpacing.xxl),
-    ) {
+    if (state.showSettingsDialog) {
+        SettingsDialog(
+            onConfirm = { onIntent(BiometricSetupStore.Intent.ConfirmOpenSettings) },
+            onDismiss = { onIntent(BiometricSetupStore.Intent.DismissSettingsDialog) },
+        )
+    }
+    Column(modifier = modifier.fillMaxSize().background(colors.background)) {
+        // The offer comes straight after the mandatory PIN: no back.
+        TLifeTopBar(title = stringResource(Res.string.biometric_screen_title), onBack = null)
         Column(
             modifier =
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = TLifeSpacing.xl, end = TLifeSpacing.xl, top = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SuccessBadge(text = stringResource(Res.string.biometric_setup_pin_done))
-            IconTile(
-                icon = TLifeIcons.FaceScanThin,
-                size = HERO_TILE,
-                shape = TLifeTheme.shapes.heroTile,
-                iconSize = HERO_ICON,
-                modifier = Modifier.padding(top = 28.dp),
-            )
+            HeroIconCircle(icon = TLifeIcons.Fingerprint, iconSize = 38)
             Text(
                 text = stringResource(Res.string.biometric_setup_title),
-                style = typography.headlineLarge,
+                style = typography.headlineLarge.copy(fontSize = 19.sp),
                 color = colors.text,
                 textAlign = TextAlign.Center,
-                modifier =
-                    Modifier
-                        .padding(top = TLifeSpacing.lg)
-                        .semantics { heading() },
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = stringResource(Res.string.biometric_setup_subtitle),
-                style = typography.bodyLarge,
+                style = typography.body,
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 290.dp),
+                modifier = Modifier.widthIn(max = 320.dp),
             )
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                FeatureRow(icon = TLifeIcons.Bolt, text = stringResource(Res.string.biometric_setup_benefit_fast))
-                FeatureRow(icon = TLifeIcons.Shield, text = stringResource(Res.string.biometric_setup_benefit_private))
-                FeatureRow(icon = TLifeIcons.Lock, text = stringResource(Res.string.biometric_setup_benefit_fallback))
-            }
         }
-        Column(
-            modifier = Modifier.padding(top = TLifeSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(TLifeSpacing.sm),
-        ) {
+        BottomActionBar {
             PrimaryButton(
                 text = stringResource(Res.string.biometric_setup_enable),
                 onClick = { onIntent(BiometricSetupStore.Intent.Enable) },
                 loading = state.isEnabling,
             )
-            TextActionButton(
+            OutlinedPillButton(
                 text = stringResource(Res.string.biometric_setup_later),
                 onClick = { onIntent(BiometricSetupStore.Intent.Later) },
-                modifier = Modifier.fillMaxWidth(),
-                fontWeight = FontWeight.Normal,
-            )
-            Text(
-                text = stringResource(Res.string.biometric_setup_footnote),
-                style = typography.label,
-                color = colors.textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
+}
+
+/** Nothing is enrolled on the device: offer to open its settings (never opens them without asking). */
+@Composable
+private fun SettingsDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val colors = TLifeTheme.colors
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.surface,
+        title = {
+            Text(
+                text = stringResource(Res.string.biometric_settings_title),
+                style = TLifeTheme.typography.title,
+                color = colors.text,
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(Res.string.biometric_settings_body),
+                style = TLifeTheme.typography.body,
+                color = colors.textSecondary,
+            )
+        },
+        confirmButton = {
+            TextActionButton(
+                text = stringResource(Res.string.biometric_settings_confirm),
+                onClick = onConfirm,
+                color = colors.primary,
+            )
+        },
+        dismissButton = {
+            TextActionButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss)
+        },
+    )
 }
 
 @Preview

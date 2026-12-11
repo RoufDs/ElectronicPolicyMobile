@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /** Stroke icons copied from the design's inline SVGs (24x24, stroke 2, round caps). Tint with Icon(). */
 object TLifeIcons {
-    val ArrowBack: ImageVector by lazy { strokeIcon("ArrowBack", "M15 6l-6 6l6 6") }
+    val ArrowBack: ImageVector by lazy { strokeIcon("ArrowBack", "M15.5 4.5 8 12l7.5 7.5", strokeWidth = 2.6f) }
 
     val ShieldCheck: ImageVector by lazy {
         strokeIcon("ShieldCheck", "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6zM9 12l2 2 4-4")
@@ -48,7 +48,7 @@ object TLifeIcons {
 
     val Shield: ImageVector by lazy { strokeIcon("Shield", "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z") }
 
-    val Check: ImageVector by lazy { strokeIcon("Check", "m5 12 5 5 9-10", strokeWidth = 2.4f) }
+    val Check: ImageVector by lazy { strokeIcon("Check", "M4.5 12.5 9.5 17.5 19.5 6.5", strokeWidth = 3f) }
 
     val Backspace: ImageVector by lazy {
         strokeIcon("Backspace", "M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 10l4 4M16 10l-4 4")
@@ -60,6 +60,32 @@ object TLifeIcons {
             "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z",
             "M8 11V8a4 4 0 0 1 8 0v3",
         )
+    }
+
+    val Fingerprint: ImageVector by lazy {
+        strokeIcon(
+            "Fingerprint",
+            "M5.2 8.5a8 8 0 0 1 13.6 0",
+            "M6.5 13a5.5 5.5 0 0 1 11 0c0 2.6-.6 5-1.7 7",
+            "M9.2 20c.9-1.8 1.3-4 1.3-7a1.5 1.5 0 0 1 3 0c0 2.8-.4 5.4-1.4 7.8",
+            "M4 15.5c.4-.9.5-1.6.5-2.5M19.6 15.6c.2-.9.4-1.7.4-2.6",
+        )
+    }
+
+    val Globe: ImageVector by lazy {
+        strokeIcon(
+            "Globe",
+            "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
+            "M3.5 12h17M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z",
+        )
+    }
+
+    val Hospital: ImageVector by lazy {
+        strokeIcon("Hospital", "M5 3h14a1 1 0 0 1 1 1v17h-5.5v-4h-5v4H4V4a1 1 0 0 1 1-1z", "M12 7v5M9.5 9.5h5")
+    }
+
+    val Cart: ImageVector by lazy {
+        strokeIcon("Cart", "M3 4h2.5l1 3.5L8 15h9.5l2-8H6.5", "M9 19.5h.01M17 19.5h.01")
     }
 
     private const val FACE_SCAN_PATH =

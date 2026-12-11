@@ -12,6 +12,7 @@ class TLifeApplication : Application() {
                 // Debug builds talk to the in-app mock backend until API Core is available.
                 useMockBackend = BuildConfig.DEBUG,
                 baseUrl = BuildConfig.API_BASE_URL,
+                versionName = BuildConfig.VERSION_NAME,
             ),
         )
     }
