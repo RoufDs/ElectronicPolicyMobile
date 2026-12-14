@@ -323,5 +323,8 @@
     <string name="inbox_empty">ไม่มีข้อความแจ้งเตือน</string>
     <string name="inbox_error">โหลดการแจ้งเตือนไม่สำเร็จ</string>
     <string name="inbox_unread">ยังไม่ได้อ่าน</string>
+    <string name="inbox_promo_tag">โปรโมชั่น</string>
+    <string name="inbox_view_details">ดูรายละเอียด</string>
+    <string name="image_load_failed">โหลดรูปภาพไม่สำเร็จ</string>
     <string name="inbox_load_more">โหลดเพิ่ม</string>
 </resources>

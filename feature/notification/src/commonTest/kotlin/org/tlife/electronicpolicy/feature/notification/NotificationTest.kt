@@ -18,6 +18,7 @@ import org.tlife.electronicpolicy.core.testing.FakePinStore
 import org.tlife.electronicpolicy.core.testing.FakeSecureStorage
 import org.tlife.electronicpolicy.core.testing.FakeTokenStore
 import org.tlife.electronicpolicy.core.testing.mockHttpClient
+import org.tlife.electronicpolicy.feature.notification.data.mapper.toNoticeType
 import org.tlife.electronicpolicy.feature.notification.data.remote.NotificationApi
 import org.tlife.electronicpolicy.feature.notification.data.remote.mock.NotificationMockRoutes
 import org.tlife.electronicpolicy.feature.notification.data.repository.NotificationRepositoryImpl
@@ -26,6 +27,7 @@ import org.tlife.electronicpolicy.feature.notification.domain.model.NoticeType
 import org.tlife.electronicpolicy.feature.notification.presentation.inbox.InboxMsg
 import org.tlife.electronicpolicy.feature.notification.presentation.inbox.InboxReducer
 import org.tlife.electronicpolicy.feature.notification.presentation.inbox.InboxStore
+import org.tlife.electronicpolicy.feature.notification.presentation.inbox.NoticeUi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -68,13 +70,13 @@ class NotificationTest {
         NotificationRepositoryImpl(NotificationApi(mockHttpClient(failingWrites, NotificationMockRoutes())), session)
 
     @Test
-    fun refreshLoadsTheDemoNoticesNewestFirstWithTwoUnread() =
+    fun refreshLoadsTheDemoNoticesNewestFirstWithThreeUnread() =
         runTest {
             assertIs<AppResult.Success<Unit>>(repository.refresh())
             val notices = repository.observeNotices().first()
-            assertEquals(3, notices.size)
+            assertEquals(4, notices.size)
             assertEquals(notices.sortedByDescending { it.at }, notices)
-            assertEquals(2, repository.observeUnreadCount().first())
+            assertEquals(3, repository.observeUnreadCount().first())
         }
 
     @Test
@@ -83,7 +85,7 @@ class NotificationTest {
             repository.refresh()
             val unread = repository.observeNotices().first().first { !it.read }
             assertIs<AppResult.Success<Unit>>(repository.markRead(unread.id))
-            assertEquals(1, repository.observeUnreadCount().first())
+            assertEquals(2, repository.observeUnreadCount().first())
         }
 
     @Test
@@ -93,7 +95,7 @@ class NotificationTest {
             val unread = repository.observeNotices().first().first { !it.read }
             failWrites = true
             assertIs<AppResult.Failure>(repository.markRead(unread.id))
-            assertEquals(2, repository.observeUnreadCount().first())
+            assertEquals(3, repository.observeUnreadCount().first())
         }
 
     @Test
@@ -102,7 +104,7 @@ class NotificationTest {
             repository.refresh()
             failWrites = true
             assertIs<AppResult.Failure>(repository.markAllRead())
-            assertEquals(2, repository.observeUnreadCount().first())
+            assertEquals(3, repository.observeUnreadCount().first())
             failWrites = false
             assertIs<AppResult.Success<Unit>>(repository.markAllRead())
             assertEquals(0, repository.observeUnreadCount().first())
@@ -113,7 +115,7 @@ class NotificationTest {
         runTest {
             repository.refresh()
             repository.observeUnreadCount().test {
-                assertEquals(2, awaitItem())
+                assertEquals(3, awaitItem())
                 repository.markAllRead()
                 assertEquals(0, awaitItem())
             }
@@ -132,8 +134,31 @@ class NotificationTest {
     }
 
     @Test
+    fun promoNoticeCarriesItsBannerAndMapsTheType() =
+        runTest {
+            repository.refresh()
+            val promo = repository.observeNotices().first().single { it.type == NoticeType.Promo }
+            assertEquals(NoticeTarget.News, promo.target)
+            assertEquals("promo".toNoticeType(), NoticeType.Promo)
+            assertEquals("surprise".toNoticeType(), NoticeType.News)
+        }
+
+    private fun promoUi(id: Long = 4) =
+        NoticeUi(id, NoticeType.Promo, "t", "b", "d", read = false, imageUrl = "u", hasTarget = true)
+
+    @Test
+    fun reducerShowsAndHidesThePromoSheetAndDropsItIfTheNoticeVanishes() {
+        val shown = InboxStore.State().reduce(InboxMsg.DetailShown(promoUi()))
+        assertTrue(shown.detail?.isPromo == true)
+        assertNull(shown.reduce(InboxMsg.DetailHidden).detail)
+        assertNull(shown.reduce(InboxMsg.Loaded(emptyList())).detail)
+        val updated = promoUi().copy(read = true)
+        assertTrue(shown.reduce(InboxMsg.Loaded(listOf(updated))).detail?.read == true)
+    }
+
+    @Test
     fun enumsCoverTheDocumentedTypes() {
-        assertEquals(5, NoticeType.entries.size)
+        assertEquals(6, NoticeType.entries.size)
         assertTrue(NoticeTarget.Policies in NoticeTarget.entries)
     }
 }

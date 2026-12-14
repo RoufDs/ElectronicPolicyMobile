@@ -119,7 +119,10 @@ private fun MessageOverlays(messages: AppMessages) {
     val now = stringResource(Res.string.push_time_now)
     LaunchedEffect(messages) { messages.toasts.collect { toast = it } }
     LaunchedEffect(messages, now) {
-        messages.pushes.collect { push = PushMessage(title = it.title, body = it.body, timeLabel = now) }
+        messages.pushes.collect {
+            push =
+                PushMessage(title = it.title, body = it.body, timeLabel = now, imageUrl = it.imageUrl)
+        }
     }
     ToastHost(message = toast, onDismiss = { toast = null })
     PushBanner(message = push, onDismiss = { push = null })

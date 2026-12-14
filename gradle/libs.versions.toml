@@ -25,6 +25,7 @@ kotlinx-serialization = "1.13.0" # never 1.12.0 (breaking JsonException change, 
 ktlint = "1.8.0" # ktlint engine used by the ktlint Gradle plugin
 ktlintGradle = "14.2.0"
 ktor = "3.6.1" # bump to 3.6.2 on/after 2026-12-09 (KTOR-9930, KTOR-9810)
+coil = "3.6.3" # 3.7.0 released 2026-12-08: adopt on/after 2026-12-22
 material3 = "1.12.0-alpha03"
 mvikotlin = "4.4.0"
 sqlcipher-android = "4.20.0"
@@ -71,6 +72,8 @@ ktor-serialization-kotlinxJson = { module = "io.ktor:ktor-serialization-kotlinx-
 ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 
 # MVIKotlin / Decompose / Essenty
 mvikotlin = { module = "com.arkivanov.mvikotlin:mvikotlin", version.ref = "mvikotlin" }

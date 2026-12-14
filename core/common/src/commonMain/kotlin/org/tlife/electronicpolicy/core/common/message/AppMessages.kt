@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /** A simulated push notification (mock backend only). Contains no personal data beyond a demo OTP. */
-data class AppPush(val title: String, val body: String)
+data class AppPush(val title: String, val body: String, val imageUrl: String? = null)
 
 /**
  * App-wide one-shot messages shown above every screen: toasts, and simulated SMS pushes while the mock backend
