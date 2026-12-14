@@ -24,6 +24,7 @@ import org.tlife.electronicpolicy.core.lifecycle.session.AppLifecycleObserver
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
 import org.tlife.electronicpolicy.core.navigation.AuthNav
+import org.tlife.electronicpolicy.core.navigation.ClaimNav
 import org.tlife.electronicpolicy.core.navigation.ConsentNav
 import org.tlife.electronicpolicy.core.navigation.Destination
 import org.tlife.electronicpolicy.core.navigation.MainNav
@@ -38,6 +39,11 @@ import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupComponen
 import org.tlife.electronicpolicy.feature.auth.presentation.register.RegisterComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.RegisterDoneComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.WelcomeComponent
+import org.tlife.electronicpolicy.feature.claim.presentation.detail.ClaimDetailComponent
+import org.tlife.electronicpolicy.feature.claim.presentation.done.ClaimDoneComponent
+import org.tlife.electronicpolicy.feature.claim.presentation.history.ClaimHistoryComponent
+import org.tlife.electronicpolicy.feature.claim.presentation.select.ClaimSelectComponent
+import org.tlife.electronicpolicy.feature.claim.presentation.wizard.ClaimWizardComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponentFactory
 import org.tlife.electronicpolicy.feature.policy.presentation.card.PolicyCardComponent
@@ -132,7 +138,57 @@ class RootComponent internal constructor(
                 )
 
             override fun open(destination: Destination, policyId: String?) {
-                comingSoonState.value = destination
+                when (destination) {
+                    Destination.Claim -> {
+                        navigation.pushNew(
+                            if (policyId !=
+                                null
+                            ) {
+                                Config.ClaimWizard(policyId, false)
+                            } else {
+                                Config.ClaimSelect
+                            },
+                        )
+                    }
+
+                    Destination.ClaimHistory -> {
+                        navigation.pushNew(Config.ClaimHistory)
+                    }
+
+                    else -> {
+                        comingSoonState.value = destination
+                    }
+                }
+            }
+
+            override fun openClaim(claimNo: String) = navigation.pushNew(Config.ClaimDetail(claimNo))
+
+            override fun back() = navigation.pop()
+        }
+
+    // Exits of the claim screens (V6 17-25). The form is replaced by "sent" so Back cannot return to it.
+    private val claimNav =
+        object : ClaimNav {
+            override fun openWizard(policyId: String) = navigation.pushNew(Config.ClaimWizard(policyId, false))
+
+            override fun resumeDraft() = navigation.pushNew(Config.ClaimWizard(null, true))
+
+            override fun openDetail(claimNo: String) = navigation.pushNew(Config.ClaimDetail(claimNo))
+
+            override fun claimSubmitted(claimNo: String) = navigation.replaceCurrent(Config.ClaimDone(claimNo))
+
+            override fun openHistory() {
+                mainIndex().takeIf { it >= 0 }?.let(navigation::popTo)
+                navigation.pushNew(Config.ClaimHistory)
+            }
+
+            override fun openHome() {
+                mainIndex().takeIf { it >= 0 }?.let(navigation::popTo)
+                mainComponent()?.select(MainTab.Home)
+            }
+
+            override fun openContact() {
+                comingSoonState.value = Destination.Contact
             }
 
             override fun back() = navigation.pop()
@@ -227,7 +283,9 @@ class RootComponent internal constructor(
                 state == SessionState.Active
             }
 
-            Config.Main, is Config.PolicyCard, is Config.PolicyInfo -> {
+            Config.Main, is Config.PolicyCard, is Config.PolicyInfo,
+            Config.ClaimSelect, is Config.ClaimWizard, is Config.ClaimDone, Config.ClaimHistory, is Config.ClaimDetail,
+            -> {
                 state == SessionState.Active
             }
 
@@ -236,6 +294,7 @@ class RootComponent internal constructor(
             }
         }
 
+    @Suppress("CyclomaticComplexMethod") // one branch per screen of the stack
     private fun child(config: Config, context: ComponentContext): Child =
         when (config) {
             Config.Splash -> {
@@ -282,6 +341,26 @@ class RootComponent internal constructor(
                 Child.PolicyInfo(mainDependencies.policy.info(context, mainNav, config.policyId, config.tab))
             }
 
+            Config.ClaimSelect -> {
+                Child.ClaimSelect(mainDependencies.claim.select(context, claimNav))
+            }
+
+            is Config.ClaimWizard -> {
+                Child.ClaimWizard(mainDependencies.claim.wizard(context, claimNav, config.policyId, config.resume))
+            }
+
+            is Config.ClaimDone -> {
+                Child.ClaimDone(mainDependencies.claim.done(context, claimNav, config.claimNo))
+            }
+
+            Config.ClaimHistory -> {
+                Child.ClaimHistory(mainDependencies.claim.history(context, claimNav))
+            }
+
+            is Config.ClaimDetail -> {
+                Child.ClaimDetail(mainDependencies.claim.detail(context, claimNav, config.claimNo))
+            }
+
             Config.Login -> {
                 Child.Login(authFactory.login(context, authNav))
             }
@@ -321,6 +400,16 @@ class RootComponent internal constructor(
 
         class PolicyInfo(val component: PolicyInfoComponent) : Child
 
+        class ClaimSelect(val component: ClaimSelectComponent) : Child
+
+        class ClaimWizard(val component: ClaimWizardComponent) : Child
+
+        class ClaimDone(val component: ClaimDoneComponent) : Child
+
+        class ClaimHistory(val component: ClaimHistoryComponent) : Child
+
+        class ClaimDetail(val component: ClaimDetailComponent) : Child
+
         /** Screens outside section "1 · เข้าใช้งานครั้งแรก". */
         class Placeholder(
             val kind: PlaceholderKind,
@@ -358,6 +447,17 @@ class RootComponent internal constructor(
         @Serializable data class PolicyCard(val policyId: String) : Config
 
         @Serializable data class PolicyInfo(val policyId: String, val tab: Int) : Config
+
+        @Serializable data object ClaimSelect : Config
+
+        /** [policyId] starts a new claim; null with [resume] continues the saved draft. */
+        @Serializable data class ClaimWizard(val policyId: String?, val resume: Boolean) : Config
+
+        @Serializable data class ClaimDone(val claimNo: String) : Config
+
+        @Serializable data object ClaimHistory : Config
+
+        @Serializable data class ClaimDetail(val claimNo: String) : Config
     }
 }
 

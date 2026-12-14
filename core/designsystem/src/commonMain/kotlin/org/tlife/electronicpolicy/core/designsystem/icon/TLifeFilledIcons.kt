@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength") // SVG path data
+
 package org.tlife.electronicpolicy.core.designsystem.icon
 
 import androidx.compose.ui.graphics.Color
@@ -160,6 +162,33 @@ object TLifeFilledIcons {
     val ChevronRight: ImageVector by lazy { strokeLine("ChevronRight", "M9 5l7 7-7 7", 2.4f) }
 
     val Close: ImageVector by lazy { strokeLine("Close", "M6 6l12 12M18 6 6 18", 2.6f) }
+
+    val Camera: ImageVector by lazy {
+        fillIcon(
+            "Camera",
+            "M9 2L7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9" +
+                "zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" +
+                circle(12, 12, 3.2),
+        )
+    }
+
+    val Image: ImageVector by lazy {
+        fillIcon(
+            "Image",
+            "M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+        )
+    }
+
+    val Calendar: ImageVector by lazy {
+        fillIcon(
+            "Calendar",
+            "M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM7 12h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM7 16h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z",
+        )
+    }
+
+    val ChevronDown: ImageVector by lazy { strokeLine("ChevronDown", "M5 9l7 7 7-7", 2.4f) }
+
+    val Plus: ImageVector by lazy { strokeLine("Plus", "M12 5v14M5 12h14", 2.6f) }
 
     private fun circle(cx: Number, cy: Number, r: Number): String {
         val x = cx.toDouble()

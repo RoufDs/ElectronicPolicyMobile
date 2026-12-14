@@ -11,6 +11,7 @@ const val BUDDHIST_ERA_OFFSET = 543
 
 private const val SECONDS_PER_HOUR = 3_600L
 private const val SECONDS_PER_DAY = 86_400L
+private const val SECONDS_PER_MINUTE = 60L
 private const val THAILAND_UTC_OFFSET_HOURS = 7L
 private const val MORNING_END_HOUR = 12
 private const val AFTERNOON_END_HOUR = 17
@@ -76,6 +77,14 @@ fun thailandIsoDate(now: Instant): String {
     val month = (if (mp < 10) mp + 3 else mp - 9).toInt()
     val year = (yoe + era * 400 + if (month <= 2) 1 else 0).toInt()
     return "${year.toString().padStart(4, '0')}-${month.pad2()}-${day.pad2()}"
+}
+
+/** `yyyy-MM-ddTHH:mm:00` of an instant in Thailand time, for [formatThaiDateTime]. */
+fun thailandIsoDateTime(now: Instant): String {
+    val secondOfDay = (now.epochSeconds + THAILAND_UTC_OFFSET_HOURS * SECONDS_PER_HOUR).mod(SECONDS_PER_DAY)
+    val hour = (secondOfDay / SECONDS_PER_HOUR).toInt()
+    val minute = ((secondOfDay % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE).toInt()
+    return "${thailandIsoDate(now)}T${hour.pad2()}:${minute.pad2()}:00"
 }
 
 private data class IsoDate(val year: Int, val month: Int, val day: Int)

@@ -9,6 +9,10 @@ import org.tlife.electronicpolicy.core.common.error.AppError
 import org.tlife.electronicpolicy.core.common.error.BiometricFailure
 import org.tlife.electronicpolicy.core.common.log.AppLogger
 import org.tlife.electronicpolicy.core.common.result.AppResult
+import org.tlife.electronicpolicy.core.media.AttachmentStore
+import org.tlife.electronicpolicy.core.media.FilePicker
+import org.tlife.electronicpolicy.core.media.PickSource
+import org.tlife.electronicpolicy.core.media.PickedFile
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
 import org.tlife.electronicpolicy.core.security.biometric.BiometricPromptText
@@ -115,5 +119,42 @@ class RecordingLogger : AppLogger {
 
     override fun e(tag: String, message: String, throwable: Throwable?) {
         lines += "E/$tag: $message"
+    }
+}
+
+/** In-memory [AttachmentStore]: files are byte arrays keyed by id. */
+class FakeAttachmentStore : AttachmentStore {
+    val files = mutableMapOf<String, ByteArray>()
+
+    override suspend fun read(id: String): ByteArray? = files[id]
+
+    override suspend fun delete(id: String) {
+        files.remove(id)
+    }
+
+    override suspend fun retain(keep: Set<String>) {
+        files.keys.retainAll(keep)
+    }
+
+    override suspend fun clearAll() {
+        files.clear()
+    }
+}
+
+/** A [FilePicker] that returns [next] (null = the customer cancelled). */
+class FakeFilePicker(
+    private val store: FakeAttachmentStore = FakeAttachmentStore(),
+) : FilePicker {
+    var next: AppResult<PickedFile?> =
+        AppResult.Success(null)
+
+    override suspend fun pick(
+        source: PickSource,
+    ): AppResult<PickedFile?> {
+        val result = next
+        if (result is AppResult.Success) {
+            result.data?.let { store.files[it.id] = ByteArray(it.sizeBytes.toInt()) }
+        }
+        return result
     }
 }

@@ -9,6 +9,7 @@ kotlin {
             api(project(":core:common"))
             api(project(":core:security"))
             api(project(":core:network"))
+            api(project(":core:media"))
             api(libs.kotlinx.coroutines.test)
             api(libs.ktor.client.mock)
             implementation(libs.ktor.client.contentNegotiation)

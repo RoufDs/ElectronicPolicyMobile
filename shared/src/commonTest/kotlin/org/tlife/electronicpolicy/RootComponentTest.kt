@@ -21,6 +21,8 @@ import org.tlife.electronicpolicy.core.common.log.NoOpLogger
 import org.tlife.electronicpolicy.core.database.SqlDriverFactory
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
+import org.tlife.electronicpolicy.core.media.AttachmentStore
+import org.tlife.electronicpolicy.core.media.FilePicker
 import org.tlife.electronicpolicy.core.navigation.Destination
 import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
@@ -29,8 +31,10 @@ import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
 import org.tlife.electronicpolicy.core.security.storage.SecureStorage
 import org.tlife.electronicpolicy.core.security.token.AuthTokens
 import org.tlife.electronicpolicy.core.security.token.TokenStore
+import org.tlife.electronicpolicy.core.testing.FakeAttachmentStore
 import org.tlife.electronicpolicy.core.testing.FakeBiometricAuthenticator
 import org.tlife.electronicpolicy.core.testing.FakeDeviceSettingsLauncher
+import org.tlife.electronicpolicy.core.testing.FakeFilePicker
 import org.tlife.electronicpolicy.core.testing.FakeSecureStorage
 import org.tlife.electronicpolicy.core.testing.TestDispatcherProvider
 import org.tlife.electronicpolicy.core.testing.runStoreTest
@@ -38,6 +42,10 @@ import org.tlife.electronicpolicy.di.appModules
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupStore
 import org.tlife.electronicpolicy.feature.auth.presentation.login.LoginStore
 import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupStore
+import org.tlife.electronicpolicy.feature.home.presentation.home.HomeService
+import org.tlife.electronicpolicy.feature.home.presentation.home.HomeStore
+import org.tlife.electronicpolicy.feature.home.presentation.home.TodoKind
+import org.tlife.electronicpolicy.main.MainComponent
 import org.tlife.electronicpolicy.root.RootComponent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,6 +90,9 @@ class RootComponentTest {
             single<BiometricAuthenticator> { biometric }
             single<DeviceSettingsLauncher> { FakeDeviceSettingsLauncher() }
             single<SqlDriverFactory> { UnopenedDriverFactory }
+            // The real picker / store need an Android Context.
+            single<AttachmentStore> { FakeAttachmentStore() }
+            single<FilePicker> { FakeFilePicker() }
             single {
                 SessionManager(
                     tokens = get(),
@@ -227,6 +238,33 @@ class RootComponentTest {
                 assertEquals(MainTab.Inbox, main.selectedTab)
                 main.select(MainTab.Policies)
                 assertEquals(MainTab.Policies, main.selectedTab)
+            }
+        }
+
+    @Test
+    fun claimEntryPointsOpenRealScreensAndBackReturns() =
+        runStoreTest {
+            biometric.availability = BiometricAvailability.Unavailable
+            withGraph { koin ->
+                val harness = setPin(koin)
+                assertIs<RootComponent.Child.RegisterDone>(harness.active).component.onContinue()
+                advanceUntilIdle()
+                unlock(harness)
+                val main = assertIs<RootComponent.Child.Main>(harness.active).component
+                val home = assertIs<MainComponent.Child.Home>(main.stack.value.active.instance).component
+
+                // Home "claim" opens the policy list, not the coming-soon dialog.
+                home.onIntent(HomeStore.Intent.OpenService(HomeService.Claim))
+                advanceUntilIdle()
+                val select = assertIs<RootComponent.Child.ClaimSelect>(harness.active).component
+                assertEquals(null, harness.root.comingSoon.value)
+
+                // Claim history is reachable too.
+                select.onBack()
+                assertIs<RootComponent.Child.Main>(harness.active)
+                home.onIntent(HomeStore.Intent.OpenTodo(TodoKind.ClaimDocuments))
+                advanceUntilIdle()
+                assertIs<RootComponent.Child.ClaimHistory>(harness.active)
             }
         }
 

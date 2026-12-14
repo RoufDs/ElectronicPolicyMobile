@@ -15,6 +15,7 @@ import org.tlife.electronicpolicy.core.navigation.Destination
 import org.tlife.electronicpolicy.core.navigation.MainNav
 import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.navigation.UnreadCountSource
+import org.tlife.electronicpolicy.feature.claim.presentation.ClaimComponentFactory
 import org.tlife.electronicpolicy.feature.home.presentation.HomeComponentFactory
 import org.tlife.electronicpolicy.feature.home.presentation.home.HomeComponent
 import org.tlife.electronicpolicy.feature.notification.presentation.NotificationComponentFactory
@@ -28,6 +29,7 @@ internal class MainDependencies(
     val policy: PolicyComponentFactory,
     val notification: NotificationComponentFactory,
     val unreadCount: UnreadCountSource,
+    val claim: ClaimComponentFactory,
 )
 
 /**

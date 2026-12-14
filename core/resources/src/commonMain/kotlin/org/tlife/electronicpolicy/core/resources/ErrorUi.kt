@@ -22,5 +22,6 @@ val AppError.isRetryable: Boolean
         when (this) {
             is AppError.Api -> retryable
             is AppError.AttemptExceeded, is AppError.Validation -> false
+            AppError.FileTooLarge, AppError.FileTypeNotSupported -> false
             else -> true
         }

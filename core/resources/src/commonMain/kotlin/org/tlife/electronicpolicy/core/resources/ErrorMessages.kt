@@ -8,6 +8,7 @@ import org.tlife.electronicpolicy.core.common.error.BiometricFailure
  * Generic message for an [AppError]. Features map the codes they handle differently
  * (e.g. OTP_INVALID) first and fall back to this.
  */
+@Suppress("CyclomaticComplexMethod") // one message per error type
 fun AppError.messageRes(): StringResource =
     when (this) {
         AppError.NoInternet -> {
@@ -45,6 +46,14 @@ fun AppError.messageRes(): StringResource =
                 BiometricFailure.NotAvailable, BiometricFailure.NotEnrolled -> Res.string.error_biometric_unavailable
                 BiometricFailure.Cancelled, BiometricFailure.Failed -> Res.string.error_biometric_failed
             }
+        }
+
+        AppError.FileTooLarge -> {
+            Res.string.error_file_too_large
+        }
+
+        AppError.FileTypeNotSupported -> {
+            Res.string.error_file_type
         }
 
         is AppError.Validation, is AppError.Unknown -> {

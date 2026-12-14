@@ -13,5 +13,7 @@
 	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>ใช้สแกนใบหน้าแทนการกรอก PIN เมื่อเปิดแอป T Life</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ใช้ถ่ายรูปเอกสารประกอบการเคลม เช่น ใบเสร็จรับเงินและใบรับรองแพทย์</string>
 </dict>
 </plist>

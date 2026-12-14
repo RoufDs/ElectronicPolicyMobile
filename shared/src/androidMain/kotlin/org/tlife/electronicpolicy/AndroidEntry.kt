@@ -7,6 +7,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.media.AndroidFilePicker
 import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.core.security.biometric.AndroidBiometricAuthenticator
 import org.tlife.electronicpolicy.di.initKoin
@@ -28,10 +29,11 @@ fun Application.startTLife(config: AppConfig) {
 }
 
 /**
- * Call once from Activity.onCreate, before setContent: registers the biometric result launcher
+ * Call once from Activity.onCreate, before setContent: registers the biometric and file-picker result launchers
  * (must happen before STARTED) and creates the root with the activity's ComponentContext.
  */
 fun ComponentActivity.createTLifeRoot(): RootComponent {
     KoinPlatform.getKoin().get<AndroidBiometricAuthenticator>().attach(this)
+    KoinPlatform.getKoin().get<AndroidFilePicker>().attach(this)
     return createRootComponent(defaultComponentContext())
 }

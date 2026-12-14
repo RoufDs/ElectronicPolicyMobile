@@ -82,6 +82,32 @@ interface MainNav {
     /** A screen of a later stage, optionally for one policy. */
     fun open(destination: Destination, policyId: String? = null)
 
+    /** One claim's detail (e.g. from the Home to-do "send more documents"). */
+    fun openClaim(claimNo: String)
+
+    fun back()
+}
+
+/** Exits of feature:claim (V6 17-25). */
+interface ClaimNav {
+    /** Start a new claim for one policy. */
+    fun openWizard(policyId: String)
+
+    /** Continue the saved draft. */
+    fun resumeDraft()
+
+    fun openDetail(claimNo: String)
+
+    /** The claim was submitted: replaces the wizard so Back cannot return to a sent form. */
+    fun claimSubmitted(claimNo: String)
+
+    /** Claim history on top of Home. */
+    fun openHistory()
+
+    fun openHome()
+
+    fun openContact()
+
     fun back()
 }
 

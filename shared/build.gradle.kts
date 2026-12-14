@@ -24,6 +24,7 @@ kotlin {
             implementation(project(":core:mvi"))
             implementation(project(":core:lifecycle"))
             implementation(project(":core:security"))
+            implementation(project(":core:media"))
             implementation(project(":core:navigation"))
             implementation(project(":core:designsystem"))
             implementation(project(":core:resources"))
@@ -33,6 +34,7 @@ kotlin {
             implementation(project(":feature:home"))
             implementation(project(":feature:policy"))
             implementation(project(":feature:notification"))
+            implementation(project(":feature:claim"))
 
             implementation(libs.koin.core)
             implementation(libs.decompose)

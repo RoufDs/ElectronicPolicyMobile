@@ -31,6 +31,12 @@ sealed interface AppError {
 
     data class Validation(val fields: Map<String, String>) : AppError
 
+    /** An attachment is larger than the allowed size. */
+    data object FileTooLarge : AppError
+
+    /** An attachment is neither an image nor a PDF. */
+    data object FileTypeNotSupported : AppError
+
     data class Biometric(val reason: BiometricFailure) : AppError
 
     /** Local storage / crypto failure (secure storage, database). */

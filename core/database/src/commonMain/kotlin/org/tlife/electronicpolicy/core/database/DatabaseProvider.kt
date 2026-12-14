@@ -86,6 +86,7 @@ internal class DatabaseUserDataCleaner(private val db: DatabaseProvider) : UserD
         database.consentQueries.deleteAll()
         database.policyQueries.deleteAllLists()
         database.policyQueries.deleteAllDetails()
+        database.claimDraftQueries.deleteAllDrafts()
     }
 }
 

@@ -1,0 +1,23 @@
+-- The claim form the customer saved to finish later ("บันทึกร่าง"): one row per customer, the whole form as JSON.
+-- Attachments are only referenced by id; their bytes live in the app-private attachment store.
+-- saved_at (epoch millis) drives the 30-day lifetime.
+CREATE TABLE claim_draft (
+    customer_id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    saved_at INTEGER NOT NULL
+);
+
+selectDraft:
+SELECT payload, saved_at
+FROM claim_draft
+WHERE customer_id = ?;
+
+upsertDraft:
+INSERT OR REPLACE INTO claim_draft(customer_id, payload, saved_at)
+VALUES (?, ?, ?);
+
+deleteDraft:
+DELETE FROM claim_draft WHERE customer_id = ?;
+
+deleteAllDrafts:
+DELETE FROM claim_draft;

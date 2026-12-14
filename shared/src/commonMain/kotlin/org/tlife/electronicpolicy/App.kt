@@ -32,6 +32,11 @@ import org.tlife.electronicpolicy.feature.auth.presentation.register.ui.Register
 import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.ui.RegisterDoneContent
 import org.tlife.electronicpolicy.feature.auth.presentation.splash.SplashContent
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.ui.WelcomeContent
+import org.tlife.electronicpolicy.feature.claim.presentation.detail.ui.ClaimDetailContent
+import org.tlife.electronicpolicy.feature.claim.presentation.done.ui.ClaimDoneContent
+import org.tlife.electronicpolicy.feature.claim.presentation.history.ui.ClaimHistoryContent
+import org.tlife.electronicpolicy.feature.claim.presentation.select.ui.ClaimSelectContent
+import org.tlife.electronicpolicy.feature.claim.presentation.wizard.ui.ClaimWizardContent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ui.ConsentContent
 import org.tlife.electronicpolicy.feature.policy.presentation.card.ui.PolicyCardContent
 import org.tlife.electronicpolicy.feature.policy.presentation.info.ui.PolicyInfoContent
@@ -41,6 +46,7 @@ import org.tlife.electronicpolicy.root.ui.ComingSoonDialog
 import org.tlife.electronicpolicy.root.ui.PlaceholderScreen
 
 @Composable
+@Suppress("CyclomaticComplexMethod") // one branch per screen of the stack
 fun App(root: RootComponent) {
     TLifeTheme {
         Box(Modifier.fillMaxSize()) {
@@ -99,6 +105,26 @@ fun App(root: RootComponent) {
 
                     is RootComponent.Child.PolicyInfo -> {
                         PolicyInfoContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ClaimSelect -> {
+                        ClaimSelectContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ClaimWizard -> {
+                        ClaimWizardContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ClaimDone -> {
+                        ClaimDoneContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ClaimHistory -> {
+                        ClaimHistoryContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ClaimDetail -> {
+                        ClaimDetailContent(instance.component)
                     }
 
                     is RootComponent.Child.Placeholder -> {

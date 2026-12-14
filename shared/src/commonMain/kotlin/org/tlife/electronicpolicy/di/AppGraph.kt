@@ -16,6 +16,7 @@ import org.tlife.electronicpolicy.core.featureflag.FeatureFlagProvider
 import org.tlife.electronicpolicy.core.featureflag.StaticFeatureFlagProvider
 import org.tlife.electronicpolicy.core.lifecycle.di.lifecycleModule
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
+import org.tlife.electronicpolicy.core.media.di.mediaModule
 import org.tlife.electronicpolicy.core.mvi.di.mviModule
 import org.tlife.electronicpolicy.core.network.LanguageProvider
 import org.tlife.electronicpolicy.core.network.SessionExpiryListener
@@ -27,6 +28,7 @@ import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.core.security.di.securityModule
 import org.tlife.electronicpolicy.feature.auth.di.authModule
+import org.tlife.electronicpolicy.feature.claim.di.claimModule
 import org.tlife.electronicpolicy.feature.consent.di.consentModule
 import org.tlife.electronicpolicy.feature.home.di.homeModule
 import org.tlife.electronicpolicy.feature.notification.di.notificationModule
@@ -42,7 +44,15 @@ fun appModules(config: AppConfig): List<Module> =
             single<AppLogger> { PlatformLogger(debugEnabled = config.isDebug) }
             single<FeatureFlagProvider> { StaticFeatureFlagProvider() }
             single { AppMessages() }
-            single { MainDependencies(home = get(), policy = get(), notification = get(), unreadCount = get()) }
+            single {
+                MainDependencies(
+                    home = get(),
+                    policy = get(),
+                    notification = get(),
+                    unreadCount = get(),
+                    claim = get(),
+                )
+            }
             single<LanguageStore> { SecureLanguageStore(storage = get()) }
             single {
                 AppLocale(
@@ -67,6 +77,8 @@ fun appModules(config: AppConfig): List<Module> =
         homeModule,
         policyModule,
         notificationModule,
+        mediaModule,
+        claimModule,
     )
 
 /** Called exactly once per process: Application.onCreate on Android, app scope on iOS. */
