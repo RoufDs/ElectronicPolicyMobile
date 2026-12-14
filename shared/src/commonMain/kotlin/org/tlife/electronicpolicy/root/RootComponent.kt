@@ -27,10 +27,12 @@ import org.tlife.electronicpolicy.core.navigation.AuthNav
 import org.tlife.electronicpolicy.core.navigation.ChangeNav
 import org.tlife.electronicpolicy.core.navigation.ClaimNav
 import org.tlife.electronicpolicy.core.navigation.ConsentNav
+import org.tlife.electronicpolicy.core.navigation.ContactNav
 import org.tlife.electronicpolicy.core.navigation.Destination
 import org.tlife.electronicpolicy.core.navigation.MainNav
 import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.navigation.PayNav
+import org.tlife.electronicpolicy.core.navigation.SettingsNav
 import org.tlife.electronicpolicy.core.resources.AppLocale
 import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.feature.auth.presentation.AuthComponentFactory
@@ -52,12 +54,17 @@ import org.tlife.electronicpolicy.feature.claim.presentation.select.ClaimSelectC
 import org.tlife.electronicpolicy.feature.claim.presentation.wizard.ClaimWizardComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponentFactory
+import org.tlife.electronicpolicy.feature.consent.presentation.terms.TermsComponent
+import org.tlife.electronicpolicy.feature.contact.presentation.contact.ContactComponent
 import org.tlife.electronicpolicy.feature.home.presentation.hub.HistoryHubComponent
 import org.tlife.electronicpolicy.feature.payment.presentation.history.PayHistoryComponent
 import org.tlife.electronicpolicy.feature.payment.presentation.list.PayListComponent
 import org.tlife.electronicpolicy.feature.payment.presentation.qr.PayQrComponent
 import org.tlife.electronicpolicy.feature.policy.presentation.card.PolicyCardComponent
 import org.tlife.electronicpolicy.feature.policy.presentation.info.PolicyInfoComponent
+import org.tlife.electronicpolicy.feature.settings.presentation.cancel.CancelAccountComponent
+import org.tlife.electronicpolicy.feature.settings.presentation.changepin.ChangePinComponent
+import org.tlife.electronicpolicy.feature.settings.presentation.settings.SettingsComponent
 import org.tlife.electronicpolicy.main.MainComponent
 import org.tlife.electronicpolicy.main.MainDependencies
 import kotlin.time.Duration
@@ -185,6 +192,14 @@ class RootComponent internal constructor(
                         navigation.pushNew(Config.HistoryHub)
                     }
 
+                    Destination.Contact -> {
+                        navigation.pushNew(Config.Contact)
+                    }
+
+                    Destination.Settings -> {
+                        navigation.pushNew(Config.Settings)
+                    }
+
                     else -> {
                         comingSoonState.value = destination
                     }
@@ -217,9 +232,7 @@ class RootComponent internal constructor(
                 mainComponent()?.select(MainTab.Home)
             }
 
-            override fun openContact() {
-                comingSoonState.value = Destination.Contact
-            }
+            override fun openContact() = navigation.pushNew(Config.Contact)
 
             override fun back() = navigation.pop()
         }
@@ -245,6 +258,27 @@ class RootComponent internal constructor(
             override fun comingSoon() {
                 comingSoonState.value = Destination.ChangeInfo
             }
+
+            override fun back() = navigation.pop()
+        }
+
+    // Exits of Contact (V6 34), signed in or not.
+    private val contactNav =
+        object : ContactNav {
+            override fun back() = navigation.pop()
+        }
+
+    // Exits of Settings, Change PIN and Cancel account (V6 35-37). Logout and cancellation end the session in the
+    // feature; the session observer below then replaces the whole stack, so no navigation is needed here.
+    private val settingsNav =
+        object : SettingsNav {
+            override fun openChangePin() = navigation.pushNew(Config.ChangePin)
+
+            override fun openCancelAccount() = navigation.pushNew(Config.CancelAccount)
+
+            override fun openChangeInfo() = navigation.pushNew(Config.ChangeSelect)
+
+            override fun openTerms() = navigation.pushNew(Config.Terms)
 
             override fun back() = navigation.pop()
         }
@@ -324,6 +358,7 @@ class RootComponent internal constructor(
             SessionState.Active -> Config.Main
         }
 
+    @Suppress("CyclomaticComplexMethod") // one branch per screen of the stack
     private fun Config.fits(state: SessionState): Boolean =
         when (this) {
             // Welcome is also reachable from Login (back arrow), where the session is Locked.
@@ -331,8 +366,13 @@ class RootComponent internal constructor(
                 state == SessionState.NotRegistered || state == SessionState.Expired || state == SessionState.Locked
             }
 
-            Config.Consent, Config.Register, Config.Otp, Config.Contact -> {
+            Config.Consent, Config.Register, Config.Otp -> {
                 state == SessionState.NotRegistered || state == SessionState.Expired
+            }
+
+            // Reachable before registration (Welcome, Register) and from the signed-in app.
+            Config.Contact -> {
+                state == SessionState.NotRegistered || state == SessionState.Expired || state == SessionState.Active
             }
 
             Config.PinSetup -> {
@@ -357,6 +397,7 @@ class RootComponent internal constructor(
             Config.ClaimSelect, is Config.ClaimWizard, is Config.ClaimDone, Config.ClaimHistory, is Config.ClaimDetail,
             Config.ChangeSelect, is Config.ChangeAddress, is Config.ChangeDone, Config.ChangeHistory,
             Config.PayList, is Config.PayQr, Config.PayHistory, Config.HistoryHub,
+            Config.Settings, Config.ChangePin, Config.CancelAccount, Config.Terms,
             -> {
                 state == SessionState.Active
             }
@@ -398,7 +439,23 @@ class RootComponent internal constructor(
             }
 
             Config.Contact -> {
-                Child.Placeholder(PlaceholderKind.Contact, onBack = navigation::pop)
+                Child.Contact(mainDependencies.contact.contact(context, contactNav))
+            }
+
+            Config.Settings -> {
+                Child.Settings(mainDependencies.settings.settings(context, settingsNav))
+            }
+
+            Config.ChangePin -> {
+                Child.ChangePin(mainDependencies.settings.changePin(context, settingsNav))
+            }
+
+            Config.CancelAccount -> {
+                Child.CancelAccount(mainDependencies.settings.cancelAccount(context, settingsNav))
+            }
+
+            Config.Terms -> {
+                Child.Terms(mainDependencies.terms.create(context, onBack = navigation::pop))
             }
 
             Config.Main -> {
@@ -504,6 +561,16 @@ class RootComponent internal constructor(
 
         class PolicyInfo(val component: PolicyInfoComponent) : Child
 
+        class Contact(val component: ContactComponent) : Child
+
+        class Settings(val component: SettingsComponent) : Child
+
+        class ChangePin(val component: ChangePinComponent) : Child
+
+        class CancelAccount(val component: CancelAccountComponent) : Child
+
+        class Terms(val component: TermsComponent) : Child
+
         class ChangeSelect(val component: ChangeSelectComponent) : Child
 
         class ChangeAddress(val component: ChangeAddressComponent) : Child
@@ -529,14 +596,6 @@ class RootComponent internal constructor(
         class ClaimHistory(val component: ClaimHistoryComponent) : Child
 
         class ClaimDetail(val component: ClaimDetailComponent) : Child
-
-        /** Screens outside section "1 · เข้าใช้งานครั้งแรก". */
-        class Placeholder(
-            val kind: PlaceholderKind,
-            val onBack: (() -> Unit)? = null,
-            val onContinue: (() -> Unit)? = null,
-            val onReset: (() -> Unit)? = null,
-        ) : Child
     }
 
     /** Saved in the Android state bundle: ids only, never personal data. */
@@ -568,6 +627,14 @@ class RootComponent internal constructor(
 
         @Serializable data class PolicyInfo(val policyId: String, val tab: Int) : Config
 
+        @Serializable data object Settings : Config
+
+        @Serializable data object ChangePin : Config
+
+        @Serializable data object CancelAccount : Config
+
+        @Serializable data object Terms : Config
+
         @Serializable data object ChangeSelect : Config
 
         /** [policyId] null = the "all policies" choice. */
@@ -597,8 +664,6 @@ class RootComponent internal constructor(
         @Serializable data class ClaimDetail(val claimNo: String) : Config
     }
 }
-
-enum class PlaceholderKind { Contact }
 
 /** Default for tests and previews: nothing is persisted. */
 internal class InMemoryLanguageStore : LanguageStore {

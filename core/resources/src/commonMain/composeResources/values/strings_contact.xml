@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:contact (V6 34), Thai. English lives in values-en/strings_contact.xml. -->
+<resources>
+    <string name="contact_title">ติดต่อเรา</string>
+    <string name="contact_call_title">โทร Call Center</string>
+    <string name="contact_call_hours_default">จันทร์–ศุกร์ 08:30–17:30 น. (ยกเว้นวันหยุดนักขัตฤกษ์)</string>
+    <string name="contact_web_title">ส่งคำถามถึงบริษัท</string>
+    <string name="contact_web_subtitle">ไปที่หน้าติดต่อเราบนเว็บไซต์</string>
+    <string name="contact_line_title">คุยกับเจ้าหน้าที่ผ่าน LINE OA</string>
+    <string name="contact_line_subtitle">เพิ่มเพื่อน LINE Official Account ของบริษัท</string>
+    <string name="contact_complaint_title">ช่องทางร้องเรียน</string>
+    <string name="contact_complaint_subtitle">ร้องเรียนบริษัท หรือสายด่วน สำนักงาน คปภ. %1$s</string>
+    <string name="contact_complaint_call">โทร %1$s</string>
+    <string name="contact_empty">ขณะนี้ยังไม่มีช่องทางติดต่อ กรุณาลองใหม่ภายหลัง</string>
+    <string name="contact_footnote">ข้อมูลช่องทางติดต่อตั้งค่าจากระบบ Back Office</string>
+</resources>

@@ -8,6 +8,7 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import org.tlife.electronicpolicy.core.common.config.AppConfig
 import org.tlife.electronicpolicy.core.media.AndroidFilePicker
+import org.tlife.electronicpolicy.core.navigation.ExternalLinkLauncher
 import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.core.security.biometric.AndroidBiometricAuthenticator
 import org.tlife.electronicpolicy.di.initKoin
@@ -20,6 +21,7 @@ fun Application.startTLife(config: AppConfig) {
         androidContext(this@startTLife)
         modules(
             module {
+                single<ExternalLinkLauncher> { AndroidExternalLinkLauncher(this@startTLife) }
                 single<LanguageApplier> {
                     AndroidLanguageApplier(this@startTLife).also { registerActivityLifecycleCallbacks(it) }
                 }

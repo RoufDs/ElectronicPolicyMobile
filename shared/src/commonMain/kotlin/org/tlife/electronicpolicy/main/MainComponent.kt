@@ -17,6 +17,8 @@ import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.navigation.UnreadCountSource
 import org.tlife.electronicpolicy.feature.change.presentation.ChangeComponentFactory
 import org.tlife.electronicpolicy.feature.claim.presentation.ClaimComponentFactory
+import org.tlife.electronicpolicy.feature.consent.presentation.terms.TermsComponentFactory
+import org.tlife.electronicpolicy.feature.contact.presentation.ContactComponentFactory
 import org.tlife.electronicpolicy.feature.home.presentation.HomeComponentFactory
 import org.tlife.electronicpolicy.feature.home.presentation.home.HomeComponent
 import org.tlife.electronicpolicy.feature.notification.presentation.NotificationComponentFactory
@@ -24,6 +26,7 @@ import org.tlife.electronicpolicy.feature.notification.presentation.inbox.InboxC
 import org.tlife.electronicpolicy.feature.payment.presentation.PaymentComponentFactory
 import org.tlife.electronicpolicy.feature.policy.presentation.PolicyComponentFactory
 import org.tlife.electronicpolicy.feature.policy.presentation.policies.PoliciesComponent
+import org.tlife.electronicpolicy.feature.settings.presentation.SettingsComponentFactory
 
 /** What the tab host needs from the features; bound once in Koin so tests can build it from the graph. */
 internal class MainDependencies(
@@ -34,11 +37,14 @@ internal class MainDependencies(
     val claim: ClaimComponentFactory,
     val change: ChangeComponentFactory,
     val payment: PaymentComponentFactory,
+    val settings: SettingsComponentFactory,
+    val contact: ContactComponentFactory,
+    val terms: TermsComponentFactory,
 )
 
 /**
  * The signed-in shell: Home / Policies / Inbox are tabs kept alive in one stack (`bringToFront`, so switching
- * tabs keeps each tab's state). Contact and Settings are later stages and open the coming-soon dialog instead.
+ * tabs keeps each tab's state). Contact and Settings open as screens pushed over Main.
  */
 class MainComponent internal constructor(
     componentContext: ComponentContext,

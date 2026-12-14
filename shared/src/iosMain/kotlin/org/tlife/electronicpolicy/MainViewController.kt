@@ -5,6 +5,7 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.ApplicationLifecycle
 import org.koin.dsl.module
 import org.tlife.electronicpolicy.core.common.config.AppConfig
+import org.tlife.electronicpolicy.core.navigation.ExternalLinkLauncher
 import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.di.initKoin
 import org.tlife.electronicpolicy.root.RootComponent
@@ -31,7 +32,14 @@ private object IosApp {
                 versionName =
                     NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
             ),
-        ) { modules(module { single<LanguageApplier> { IosLanguageApplier } }) }
+        ) {
+            modules(
+                module {
+                    single<LanguageApplier> { IosLanguageApplier }
+                    single<ExternalLinkLauncher> { IosExternalLinkLauncher }
+                },
+            )
+        }
         createRootComponent(DefaultComponentContext(lifecycle = ApplicationLifecycle()))
     }
 }

@@ -130,6 +130,26 @@ interface ChangeNav {
     fun back()
 }
 
+/** Exits of feature:settings (V6 35-37). Logout and cancelling the account end the session in the feature itself. */
+interface SettingsNav {
+    fun openChangePin()
+
+    fun openCancelAccount()
+
+    /** Personal data is read-only here: the way to edit it is the "change data" flow. */
+    fun openChangeInfo()
+
+    /** Read the accepted Terms & Conditions / Privacy Notice. */
+    fun openTerms()
+
+    fun back()
+}
+
+/** Exits of feature:contact (V6 34). Opening the phone dialer or a link goes through [ExternalLinkLauncher]. */
+interface ContactNav {
+    fun back()
+}
+
 /** Exits of feature:payment (V6 30-32). */
 interface PayNav {
     /** The Bill Payment QR of one policy's due instalment. */

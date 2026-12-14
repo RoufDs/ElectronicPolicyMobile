@@ -1,5 +1,7 @@
 package org.tlife.electronicpolicy.feature.auth.domain.model
 
+import org.tlife.electronicpolicy.core.security.pin.PinRules
+
 enum class CitizenIdError { Length, Checksum }
 
 /** Thai citizen id: 13 digits, the last one is the mod-11 check digit of the first 12. */
@@ -50,22 +52,16 @@ object BirthDateValidator {
  * date of birth is known, not that date as DDMMYY in either calendar (CE or Buddhist Era).
  */
 object PinPolicy {
-    const val LENGTH = 6
+    const val LENGTH = PinRules.LENGTH
 
     /** Wrong PINs at the login screen before the customer has to register again. */
-    const val MAX_ATTEMPTS = 5
+    const val MAX_ATTEMPTS = PinRules.MAX_ATTEMPTS
 
-    private const val ASCENDING = "0123456789012"
-    private const val DESCENDING = "9876543210987"
     private const val BUDDHIST_ERA_OFFSET = 543
     private const val YEAR_DIGITS = 100
 
-    fun isAcceptable(pin: String, birthDate: BirthDate? = null): Boolean {
-        if (pin.length != LENGTH || !pin.all(Char::isDigit)) return false
-        if (pin.all { it == pin[0] }) return false
-        if (ASCENDING.contains(pin) || DESCENDING.contains(pin)) return false
-        return birthDate == null || pin !in birthDateCandidates(birthDate)
-    }
+    fun isAcceptable(pin: String, birthDate: BirthDate? = null): Boolean =
+        PinRules.isAcceptable(pin, birthDate?.let(::birthDateCandidates).orEmpty())
 
     private fun birthDateCandidates(date: BirthDate): List<String> {
         val dayMonth = date.day.toString().padStart(2, '0') + date.month.toString().padStart(2, '0')

@@ -31,10 +31,12 @@ import org.tlife.electronicpolicy.feature.auth.di.authModule
 import org.tlife.electronicpolicy.feature.change.di.changeModule
 import org.tlife.electronicpolicy.feature.claim.di.claimModule
 import org.tlife.electronicpolicy.feature.consent.di.consentModule
+import org.tlife.electronicpolicy.feature.contact.di.contactModule
 import org.tlife.electronicpolicy.feature.home.di.homeModule
 import org.tlife.electronicpolicy.feature.notification.di.notificationModule
 import org.tlife.electronicpolicy.feature.payment.di.paymentModule
 import org.tlife.electronicpolicy.feature.policy.di.policyModule
+import org.tlife.electronicpolicy.feature.settings.di.settingsModule
 import org.tlife.electronicpolicy.main.MainDependencies
 
 /** The single place where every core and feature module is assembled (the "composeApp" role). */
@@ -55,6 +57,9 @@ fun appModules(config: AppConfig): List<Module> =
                     claim = get(),
                     change = get(),
                     payment = get(),
+                    settings = get(),
+                    contact = get(),
+                    terms = get(),
                 )
             }
             single<LanguageStore> { SecureLanguageStore(storage = get()) }
@@ -85,6 +90,8 @@ fun appModules(config: AppConfig): List<Module> =
         claimModule,
         changeModule,
         paymentModule,
+        settingsModule,
+        contactModule,
     )
 
 /** Called exactly once per process: Application.onCreate on Android, app scope on iOS. */

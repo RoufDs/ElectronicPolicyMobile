@@ -216,7 +216,7 @@ private fun acceptLabel(document: ConsentDocumentUi): AnnotatedString {
 }
 
 @Composable
-private fun BlockText(block: ConsentBlock) {
+internal fun BlockText(block: ConsentBlock) {
     val colors = TLifeTheme.colors
     val body = TLifeTheme.typography.body.copy(fontSize = 13.sp, lineHeight = 21.sp)
     val text = if (block.arg != null) stringResource(block.text, block.arg) else stringResource(block.text)

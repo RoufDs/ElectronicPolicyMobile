@@ -10,6 +10,7 @@ import org.tlife.electronicpolicy.core.database.DatabaseProvider
 import org.tlife.electronicpolicy.core.database.SqlDriverFactory
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.uow.UnitOfWork
+import org.tlife.electronicpolicy.core.navigation.ExternalLinkLauncher
 import org.tlife.electronicpolicy.core.network.mock.MockRoute
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
 import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
@@ -38,6 +39,7 @@ class AppGraphTest {
             single<SecureStorage> { FakeSecureStorage() }
             single<BiometricAuthenticator> { FakeBiometricAuthenticator() }
             single<DeviceSettingsLauncher> { FakeDeviceSettingsLauncher() }
+            single<ExternalLinkLauncher> { ExternalLinkLauncher {} }
             single<SqlDriverFactory> { UnopenedDriverFactory }
         }
 

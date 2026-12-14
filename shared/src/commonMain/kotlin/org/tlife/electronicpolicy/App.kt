@@ -42,16 +42,20 @@ import org.tlife.electronicpolicy.feature.claim.presentation.history.ui.ClaimHis
 import org.tlife.electronicpolicy.feature.claim.presentation.select.ui.ClaimSelectContent
 import org.tlife.electronicpolicy.feature.claim.presentation.wizard.ui.ClaimWizardContent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ui.ConsentContent
+import org.tlife.electronicpolicy.feature.consent.presentation.terms.ui.TermsContent
+import org.tlife.electronicpolicy.feature.contact.presentation.contact.ui.ContactContent
 import org.tlife.electronicpolicy.feature.home.presentation.hub.ui.HistoryHubContent
 import org.tlife.electronicpolicy.feature.payment.presentation.history.ui.PayHistoryContent
 import org.tlife.electronicpolicy.feature.payment.presentation.list.ui.PayListContent
 import org.tlife.electronicpolicy.feature.payment.presentation.qr.ui.PayQrContent
 import org.tlife.electronicpolicy.feature.policy.presentation.card.ui.PolicyCardContent
 import org.tlife.electronicpolicy.feature.policy.presentation.info.ui.PolicyInfoContent
+import org.tlife.electronicpolicy.feature.settings.presentation.cancel.ui.CancelAccountContent
+import org.tlife.electronicpolicy.feature.settings.presentation.changepin.ui.ChangePinContent
+import org.tlife.electronicpolicy.feature.settings.presentation.settings.ui.SettingsContent
 import org.tlife.electronicpolicy.main.ui.MainScreen
 import org.tlife.electronicpolicy.root.RootComponent
 import org.tlife.electronicpolicy.root.ui.ComingSoonDialog
-import org.tlife.electronicpolicy.root.ui.PlaceholderScreen
 
 @Composable
 @Suppress("CyclomaticComplexMethod") // one branch per screen of the stack
@@ -115,6 +119,26 @@ fun App(root: RootComponent) {
                         PolicyInfoContent(instance.component)
                     }
 
+                    is RootComponent.Child.Contact -> {
+                        ContactContent(instance.component)
+                    }
+
+                    is RootComponent.Child.Settings -> {
+                        SettingsContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ChangePin -> {
+                        ChangePinContent(instance.component)
+                    }
+
+                    is RootComponent.Child.CancelAccount -> {
+                        CancelAccountContent(instance.component)
+                    }
+
+                    is RootComponent.Child.Terms -> {
+                        TermsContent(instance.component)
+                    }
+
                     is RootComponent.Child.ChangeSelect -> {
                         ChangeSelectContent(instance.component)
                     }
@@ -165,10 +189,6 @@ fun App(root: RootComponent) {
 
                     is RootComponent.Child.ClaimDetail -> {
                         ClaimDetailContent(instance.component)
-                    }
-
-                    is RootComponent.Child.Placeholder -> {
-                        PlaceholderScreen(instance)
                     }
                 }
             }

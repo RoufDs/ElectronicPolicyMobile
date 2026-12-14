@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:settings (V6 35-37), Thai. English lives in values-en/strings_settings.xml. -->
+<resources>
+    <string name="settings_title">ตั้งค่า</string>
+    <string name="settings_profile_note">ข้อมูลส่วนตัวดูได้อย่างเดียว หากต้องการแก้ไข</string>
+    <string name="settings_profile_link">ไปที่เมนูเปลี่ยนแปลงข้อมูล</string>
+    <string name="settings_section_security">ความปลอดภัย</string>
+    <string name="settings_change_pin">เปลี่ยนรหัส PIN</string>
+    <string name="settings_biometric">เข้าสู่ระบบด้วย Face / Finger</string>
+    <string name="settings_biometric_sub">ใช้ใบหน้าหรือลายนิ้วมือแทนการกรอกรหัส PIN</string>
+    <string name="settings_biometric_need_title">ยังไม่ได้ตั้งค่าในเครื่อง</string>
+    <string name="settings_biometric_need_body">เครื่องนี้ยังไม่ได้ลงทะเบียนใบหน้าหรือลายนิ้วมือ ไปตั้งค่าในเครื่องก่อน แล้วกลับมาที่หน้านี้เพื่อเปิดใช้งาน</string>
+    <string name="settings_biometric_open_settings">ไปตั้งค่า</string>
+    <string name="settings_section_notifications">การแจ้งเตือน</string>
+    <string name="settings_notif_claim">สถานะเคลม</string>
+    <string name="settings_notif_change">สถานะคำขอเปลี่ยนแปลงข้อมูล</string>
+    <string name="settings_notif_pay">แจ้งเตือนชำระเบี้ย</string>
+    <string name="settings_notif_news">ข่าวสารและโปรโมชั่น</string>
+    <string name="settings_notif_security">แจ้งเตือนด้านความปลอดภัย</string>
+    <string name="settings_notif_security_locked">ปิดไม่ได้</string>
+    <string name="settings_section_consent">ความยินยอม</string>
+    <string name="settings_terms">Term &amp; Condition / Privacy Notice</string>
+    <string name="settings_terms_accepted">ฉบับที่ยอมรับ v%1$s เมื่อ %2$s</string>
+    <string name="settings_marketing">ยินยอมรับข่าวสารการตลาด</string>
+    <string name="settings_marketing_sub">ให้หรือถอนความยินยอมได้ตลอดเวลา</string>
+    <string name="settings_section_general">ทั่วไป</string>
+    <string name="settings_language">ภาษา / Language</string>
+    <string name="settings_cancel_account">ยกเลิกบัญชีผู้ใช้งาน</string>
+    <string name="settings_version">เวอร์ชัน App</string>
+    <string name="settings_version_value">%1$s</string>
+    <string name="settings_version_demo">%1$s (Demo)</string>
+    <string name="settings_logout">ออกจากระบบ</string>
+    <string name="settings_logout_title">ออกจากระบบ?</string>
+    <string name="settings_logout_body">ท่านต้องกรอกรหัส PIN เพื่อเข้าใช้งานอีกครั้ง</string>
+    <string name="settings_switch_on">เปิด</string>
+    <string name="settings_switch_off">ปิด</string>
+    <string name="settings_pin_title">เปลี่ยนรหัส PIN</string>
+    <string name="settings_pin_step_old">กรอกรหัส PIN เดิม</string>
+    <string name="settings_pin_step_new">ตั้งรหัส PIN ใหม่</string>
+    <string name="settings_pin_step_confirm">ยืนยันรหัส PIN ใหม่</string>
+    <string name="settings_pin_hint_old">กรอกรหัส PIN 6 หลักที่ใช้อยู่ในปัจจุบัน</string>
+    <string name="settings_pin_hint_new">ห้ามใช้เลขซ้ำ เลขเรียง</string>
+    <string name="settings_pin_hint_confirm">กรอกรหัส PIN ใหม่อีกครั้งเพื่อยืนยัน</string>
+    <string name="settings_pin_wrong_old">รหัส PIN เดิมไม่ถูกต้อง ท่านสามารถลองได้อีก %1$d ครั้ง</string>
+    <string name="settings_pin_weak">รหัส PIN เดาง่ายเกินไป ห้ามใช้เลขซ้ำ เลขเรียง</string>
+    <string name="settings_pin_same">รหัส PIN ใหม่ต้องไม่ซ้ำกับรหัส PIN เดิม</string>
+    <string name="settings_pin_mismatch">รหัส PIN ไม่ตรงกัน กรุณาตั้งรหัส PIN ใหม่อีกครั้ง</string>
+    <string name="settings_pin_locked_title">รหัส PIN ผิดเกินจำนวนครั้งที่กำหนด</string>
+    <string name="settings_pin_locked_body">เพื่อความปลอดภัย แอปจะถูกล็อก กรุณาเข้าสู่ระบบด้วยรหัส PIN อีกครั้ง</string>
+    <string name="settings_pin_changed_toast">เปลี่ยนรหัส PIN เรียบร้อยแล้ว</string>
+    <string name="settings_cancel_title">ยกเลิกบัญชีผู้ใช้งาน</string>
+    <string name="settings_cancel_warning">การยกเลิกบัญชีผู้ใช้งาน App ไม่มีผลต่อกรมธรรม์ประกันภัยของท่าน หากต้องการใช้งานอีกครั้ง ต้องลงทะเบียนใหม่</string>
+    <string name="settings_cancel_checkbox">ข้าพเจ้าเข้าใจและต้องการยกเลิกบัญชีผู้ใช้งาน</string>
+    <string name="settings_cancel_request_otp">ยืนยันด้วย OTP</string>
+    <string name="settings_cancel_otp_sent">รหัส OTP ถูกส่งไปที่เบอร์มือถือที่ลงทะเบียนไว้</string>
+    <string name="settings_cancel_confirm">ยืนยันยกเลิกบัญชี</string>
+</resources>

@@ -23,7 +23,7 @@ import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
 import org.tlife.electronicpolicy.core.media.AttachmentStore
 import org.tlife.electronicpolicy.core.media.FilePicker
-import org.tlife.electronicpolicy.core.navigation.Destination
+import org.tlife.electronicpolicy.core.navigation.ExternalLinkLauncher
 import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
@@ -89,6 +89,7 @@ class RootComponentTest {
             }
             single<BiometricAuthenticator> { biometric }
             single<DeviceSettingsLauncher> { FakeDeviceSettingsLauncher() }
+            single<ExternalLinkLauncher> { ExternalLinkLauncher {} }
             single<SqlDriverFactory> { UnopenedDriverFactory }
             // The real picker / store need an Android Context.
             single<AttachmentStore> { FakeAttachmentStore() }
@@ -269,7 +270,7 @@ class RootComponentTest {
         }
 
     @Test
-    fun laterStageScreensOpenTheComingSoonDialogAndContactDoesNotSwitchTabs() =
+    fun contactAndSettingsOpenAsScreensOverMainAndBackReturnsToIt() =
         runStoreTest {
             biometric.availability = BiometricAvailability.Unavailable
             withGraph { koin ->
@@ -280,10 +281,16 @@ class RootComponentTest {
                 val main = assertIs<RootComponent.Child.Main>(harness.active).component
 
                 main.openContact()
-                assertEquals(Destination.Contact, harness.root.comingSoon.value)
-                assertEquals(MainTab.Home, main.selectedTab)
-                harness.root.dismissComingSoon()
+                val contact = assertIs<RootComponent.Child.Contact>(harness.active).component
                 assertEquals(null, harness.root.comingSoon.value)
+                contact.onBack()
+                assertIs<RootComponent.Child.Main>(harness.active)
+                assertEquals(MainTab.Home, main.selectedTab)
+
+                main.openSettings()
+                val settings = assertIs<RootComponent.Child.Settings>(harness.active).component
+                settings.onBack()
+                assertIs<RootComponent.Child.Main>(harness.active)
             }
         }
 

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:settings (V6 35-37), English. -->
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile_note">Personal details are read-only. To edit them,</string>
+    <string name="settings_profile_link">go to Change of information</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_biometric">Sign in with Face / Finger</string>
+    <string name="settings_biometric_sub">Use your face or fingerprint instead of typing your PIN</string>
+    <string name="settings_biometric_need_title">Not set up on this device yet</string>
+    <string name="settings_biometric_need_body">This device has no face or fingerprint registered. Set one up in the device settings first, then come back to this page to turn it on.</string>
+    <string name="settings_biometric_open_settings">Go to settings</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notif_claim">Claim status</string>
+    <string name="settings_notif_change">Change request status</string>
+    <string name="settings_notif_pay">Premium payment reminders</string>
+    <string name="settings_notif_security">Security alerts</string>
+    <string name="settings_notif_news">News and promotions</string>
+    <string name="settings_notif_security_locked">Cannot be turned off</string>
+    <string name="settings_section_consent">Consent</string>
+    <string name="settings_terms">Terms &amp; Conditions / Privacy Notice</string>
+    <string name="settings_terms_accepted">Accepted version v%1$s on %2$s</string>
+    <string name="settings_marketing">Accept marketing news</string>
+    <string name="settings_marketing_sub">You can give or withdraw consent at any time</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_language">Language / ภาษา</string>
+    <string name="settings_cancel_account">Cancel user account</string>
+    <string name="settings_version">App version</string>
+    <string name="settings_version_value">%1$s</string>
+    <string name="settings_version_demo">%1$s (Demo)</string>
+    <string name="settings_logout">Log out</string>
+    <string name="settings_logout_title">Log out?</string>
+    <string name="settings_logout_body">You will need to enter your PIN to use the app again.</string>
+    <string name="settings_switch_on">On</string>
+    <string name="settings_switch_off">Off</string>
+    <string name="settings_pin_title">Change PIN</string>
+    <string name="settings_pin_step_old">Enter your current PIN</string>
+    <string name="settings_pin_step_new">Set a new PIN</string>
+    <string name="settings_pin_step_confirm">Confirm your new PIN</string>
+    <string name="settings_pin_hint_old">Enter the 6-digit PIN you use now</string>
+    <string name="settings_pin_hint_new">No repeated or sequential digits</string>
+    <string name="settings_pin_hint_confirm">Enter the new PIN again to confirm</string>
+    <string name="settings_pin_wrong_old">The current PIN is incorrect. You can try %1$d more time(s)</string>
+    <string name="settings_pin_weak">This PIN is too easy to guess. No repeated or sequential digits</string>
+    <string name="settings_pin_same">The new PIN must differ from the current PIN</string>
+    <string name="settings_pin_mismatch">The PINs do not match. Please set the new PIN again</string>
+    <string name="settings_pin_locked_title">Too many incorrect PINs</string>
+    <string name="settings_pin_locked_body">For your security the app will be locked. Please sign in with your PIN again.</string>
+    <string name="settings_pin_changed_toast">PIN changed successfully</string>
+    <string name="settings_cancel_title">Cancel user account</string>
+    <string name="settings_cancel_warning">Cancelling your app account does not affect your insurance policies. To use the app again you must register again.</string>
+    <string name="settings_cancel_checkbox">I understand and want to cancel my user account</string>
+    <string name="settings_cancel_request_otp">Confirm with OTP</string>
+    <string name="settings_cancel_otp_sent">An OTP was sent to your registered mobile number</string>
+    <string name="settings_cancel_confirm">Confirm account cancellation</string>
+</resources>

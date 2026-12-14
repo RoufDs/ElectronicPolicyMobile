@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:contact (V6 34), English. Thai lives in values/strings_contact.xml. -->
+<resources>
+    <string name="contact_title">Contact us</string>
+    <string name="contact_call_title">Call the Call Center</string>
+    <string name="contact_call_hours_default">Mon–Fri 08:30–17:30 (except public holidays)</string>
+    <string name="contact_web_title">Send us a question</string>
+    <string name="contact_web_subtitle">Go to the Contact us page on our website</string>
+    <string name="contact_line_title">Chat with us on LINE OA</string>
+    <string name="contact_line_subtitle">Add the company\'s LINE Official Account</string>
+    <string name="contact_complaint_title">Complaints</string>
+    <string name="contact_complaint_subtitle">Complain to the company, or call the OIC hotline %1$s</string>
+    <string name="contact_complaint_call">Call %1$s</string>
+    <string name="contact_empty">No contact channels are available right now. Please try again later.</string>
+    <string name="contact_footnote">Contact details are configured in the Back Office system</string>
+</resources>
