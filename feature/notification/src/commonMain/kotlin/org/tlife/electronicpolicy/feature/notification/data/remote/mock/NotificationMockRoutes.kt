@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonNull
 import org.tlife.electronicpolicy.core.network.mock.MockReply
 import org.tlife.electronicpolicy.core.network.mock.MockResponses
 import org.tlife.electronicpolicy.core.network.mock.MockRoute
+import org.tlife.electronicpolicy.core.resources.Res
 import org.tlife.electronicpolicy.feature.notification.data.remote.NotificationApi
 import org.tlife.electronicpolicy.feature.notification.data.remote.dto.NoticeDto
 import org.tlife.electronicpolicy.feature.notification.data.remote.dto.NoticeListDto
@@ -50,6 +51,17 @@ internal class NotificationMockRoutes : MockRoute {
         val SEED =
             listOf(
                 NoticeDto(
+                    id = 4,
+                    type = "promo",
+                    title = "สิทธิพิเศษตรวจสุขภาพประจำปี",
+                    body =
+                        "ลูกค้าทีไลฟ์ตรวจสุขภาพประจำปีที่โรงพยาบาลคู่สัญญาในราคาพิเศษ " +
+                            "ตั้งแต่ 1 ธ.ค. 2569 – 31 ม.ค. 2570 จำกัด 1 สิทธิ์ต่อกรมธรรม์ (ตัวอย่าง)",
+                    at = "2026-12-09T14:45:00",
+                    go = "news",
+                    imageUrl = MockImages.HEALTH_PROMO,
+                ),
+                NoticeDto(
                     id = 1,
                     type = "pay",
                     title = "แจ้งเตือนชำระเบี้ยประกัน",
@@ -78,4 +90,12 @@ internal class NotificationMockRoutes : MockRoute {
                 ),
             )
     }
+}
+
+/**
+ * Banner URLs for the mock backend: a bundled file, so debug builds show images without a network.
+ * Host tests have no resource environment: the sample then simply has no image.
+ */
+internal object MockImages {
+    val HEALTH_PROMO: String? = runCatching { Res.getUri("files/promo_health_mock.png") }.getOrNull()
 }

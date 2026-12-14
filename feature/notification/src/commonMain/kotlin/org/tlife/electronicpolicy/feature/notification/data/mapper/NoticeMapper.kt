@@ -14,6 +14,7 @@ internal fun NoticeDto.toDomain(): Notice =
         at = at,
         read = read,
         target = go?.toNoticeTarget(),
+        imageUrl = imageUrl?.takeIf { it.isNotBlank() },
     )
 
 // Unknown values from a newer backend fall back instead of failing the whole inbox.
@@ -23,6 +24,7 @@ internal fun String.toNoticeType(): NoticeType =
         "claim" -> NoticeType.Claim
         "change" -> NoticeType.Change
         "security" -> NoticeType.Security
+        "promo" -> NoticeType.Promo
         else -> NoticeType.News
     }
 

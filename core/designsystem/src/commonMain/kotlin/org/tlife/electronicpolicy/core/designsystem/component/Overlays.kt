@@ -177,7 +177,7 @@ fun ToastHost(message: String?, onDismiss: () -> Unit, modifier: Modifier = Modi
 }
 
 /** Content of a simulated SMS push shown by [PushBanner]. */
-data class PushMessage(val title: String, val body: String, val timeLabel: String)
+data class PushMessage(val title: String, val body: String, val timeLabel: String, val imageUrl: String? = null)
 
 /**
  * V6 simulated SMS push: white card at the top (10dp margins, radius 18) with the colour logo in a 36dp tile,
@@ -244,6 +244,15 @@ fun PushBanner(message: PushMessage?, onDismiss: () -> Unit, modifier: Modifier 
                         text = message?.body.orEmpty(),
                         style = TLifeTheme.typography.caption.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                         color = Color(0xFF1E1E1E),
+                    )
+                }
+                message?.imageUrl?.let { url ->
+                    NetworkImage(
+                        url = url,
+                        contentDescription = null,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.size(width = 58.dp, height = 36.dp),
+                        iconSize = 18.dp,
                     )
                 }
                 Text(

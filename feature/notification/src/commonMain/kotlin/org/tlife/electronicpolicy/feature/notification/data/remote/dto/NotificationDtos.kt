@@ -16,4 +16,6 @@ internal data class NoticeDto(
     val read: Boolean = false,
     /** Screen the message leads to: payList, claimHistory, changeHistory, policies, news. */
     val go: String? = null,
+    /** Banner image URL of a promotion (type "promo"). */
+    val imageUrl: String? = null,
 )

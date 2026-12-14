@@ -8,6 +8,8 @@ kotlin {
         commonMain.dependencies {
             api(project(":core:resources"))
             api(project(":core:common"))
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx) // WindowCompat for StatusBarIcons

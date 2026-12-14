@@ -1,6 +1,6 @@
 package org.tlife.electronicpolicy.feature.notification.domain.model
 
-enum class NoticeType { Pay, Claim, Change, Security, News }
+enum class NoticeType { Pay, Claim, Change, Security, News, Promo }
 
 /** Where a notification leads when tapped. The screens behind most of these arrive in later stages. */
 enum class NoticeTarget { PayList, ClaimHistory, ChangeHistory, News, Policies }
@@ -14,4 +14,6 @@ internal data class Notice(
     val at: String,
     val read: Boolean,
     val target: NoticeTarget?,
+    /** Banner of a promotion; null for plain messages. */
+    val imageUrl: String? = null,
 )

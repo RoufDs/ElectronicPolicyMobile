@@ -14,12 +14,20 @@ interface InboxStore : Store<InboxStore.Intent, InboxStore.State, InboxStore.Lab
         data class Open(val id: Long) : Intent
 
         data object ReadAll : Intent
+
+        /** Close the promotion sheet. */
+        data object CloseDetail : Intent
+
+        /** "View details" in the promotion sheet: close it and go to the message's screen. */
+        data object OpenDetailTarget : Intent
     }
 
     data class State(
         val isLoading: Boolean = true,
         val error: ErrorUi? = null,
         val items: List<NoticeUi> = emptyList(),
+        /** Promotion whose sheet is open. */
+        val detail: NoticeUi? = null,
     ) {
         val hasUnread: Boolean get() = items.any { !it.read }
         val showSkeleton: Boolean get() = isLoading && items.isEmpty()
@@ -40,7 +48,11 @@ data class NoticeUi(
     val body: String,
     val dateText: String,
     val read: Boolean,
-)
+    val imageUrl: String? = null,
+    val hasTarget: Boolean = false,
+) {
+    val isPromo: Boolean get() = type == NoticeType.Promo
+}
 
 internal sealed interface InboxMsg {
     data object Loading : InboxMsg
@@ -50,14 +62,46 @@ internal sealed interface InboxMsg {
     data class Failed(val error: ErrorUi) : InboxMsg
 
     data class Loaded(val items: List<NoticeUi>) : InboxMsg
+
+    data class DetailShown(val item: NoticeUi) : InboxMsg
+
+    data object DetailHidden : InboxMsg
 }
 
 internal object InboxReducer : Reducer<InboxStore.State, InboxMsg> {
     override fun InboxStore.State.reduce(msg: InboxMsg): InboxStore.State =
         when (msg) {
-            InboxMsg.Loading -> copy(isLoading = true, error = null)
-            InboxMsg.Refreshed -> copy(isLoading = false, error = null)
-            is InboxMsg.Failed -> copy(isLoading = false, error = msg.error)
-            is InboxMsg.Loaded -> copy(items = msg.items)
+            InboxMsg.Loading -> {
+                copy(isLoading = true, error = null)
+            }
+
+            InboxMsg.Refreshed -> {
+                copy(isLoading = false, error = null)
+            }
+
+            is InboxMsg.Failed -> {
+                copy(isLoading = false, error = msg.error)
+            }
+
+            is InboxMsg.Loaded -> {
+                copy(
+                    items = msg.items,
+                    detail =
+                        detail?.let { open ->
+                            msg.items.firstOrNull {
+                                it.id ==
+                                    open.id
+                            }
+                        },
+                )
+            }
+
+            is InboxMsg.DetailShown -> {
+                copy(detail = msg.item)
+            }
+
+            InboxMsg.DetailHidden -> {
+                copy(detail = null)
+            }
         }
 }

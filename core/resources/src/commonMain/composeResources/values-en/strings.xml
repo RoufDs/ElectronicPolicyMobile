@@ -34,6 +34,9 @@
     <string name="welcome_feature_notifications">Get notified when a claim status changes</string>
     <string name="welcome_start">Get started</string>
     <string name="welcome_contact">Contact us</string>
+    <string name="welcome_hospitals">Partner hospitals</string>
+    <string name="welcome_buy_online">Buy insurance online</string>
+    <string name="welcome_coming_soon">Coming soon</string>
 
     <!-- 02 Consent -->
     <string name="consent_title">Terms and conditions</string>
@@ -322,6 +325,9 @@
     <string name="inbox_empty">No notifications</string>
     <string name="inbox_error">Could not load notifications</string>
     <string name="inbox_unread">Unread</string>
+    <string name="inbox_promo_tag">Promotion</string>
+    <string name="inbox_view_details">View details</string>
+    <string name="image_load_failed">Image could not be loaded</string>
     <string name="inbox_load_more">Load more</string>
     <string name="error_file_too_large">The file is larger than 10 MB. Please choose another file.</string>
     <string name="error_file_type">Only images and PDF files are supported.</string>

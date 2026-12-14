@@ -40,13 +40,16 @@ internal class InboxStoreFactory(
     private inner class ExecutorImpl :
         BaseExecutor<InboxStore.Intent, Unit, InboxStore.State, InboxMsg, InboxStore.Label>(session, mainContext) {
         private var targets: Map<Long, NoticeTarget?> = emptyMap()
+        private var notices: Map<Long, NoticeUi> = emptyMap()
 
         override fun executeAction(action: Unit) {
             scope.launch {
                 observeNotices(Unit).collect { result ->
                     if (result is AppResult.Success) {
                         targets = result.data.associate { it.id to it.target }
-                        dispatch(InboxMsg.Loaded(result.data.map { it.toUi() }))
+                        val ui = result.data.map { it.toUi() }
+                        notices = ui.associateBy { it.id }
+                        dispatch(InboxMsg.Loaded(ui))
                     }
                 }
             }
@@ -62,7 +65,23 @@ internal class InboxStoreFactory(
                 is InboxStore.Intent.Open -> {
                     // The list updates through the repository flow; a failed mark-read is undone there.
                     launchResult(block = { markRead(intent.id) }) {}
-                    publish(InboxStore.Label.OpenTarget(targets[intent.id]))
+                    val promo = notices[intent.id]?.takeIf { it.isPromo }
+                    if (promo != null) {
+                        // A promotion opens its image sheet first; its button leads on to the target.
+                        dispatch(InboxMsg.DetailShown(promo.copy(read = true)))
+                    } else {
+                        publish(InboxStore.Label.OpenTarget(targets[intent.id]))
+                    }
+                }
+
+                InboxStore.Intent.CloseDetail -> {
+                    dispatch(InboxMsg.DetailHidden)
+                }
+
+                InboxStore.Intent.OpenDetailTarget -> {
+                    val open = state().detail
+                    dispatch(InboxMsg.DetailHidden)
+                    if (open != null) publish(InboxStore.Label.OpenTarget(targets[open.id]))
                 }
 
                 InboxStore.Intent.ReadAll -> {
@@ -89,4 +108,6 @@ private fun Notice.toUi() =
         body = body,
         dateText = formatThaiDateTime(at),
         read = read,
+        imageUrl = imageUrl,
+        hasTarget = target != null,
     )
