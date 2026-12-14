@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -88,7 +87,9 @@ import org.tlife.electronicpolicy.core.resources.welcome_version
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.WelcomeComponent
 
 private const val AUTO_ADVANCE_MS = 4500L
-private const val SHEET_OVERLAP_DP = 28
+
+/** Room under the pager dots, so the banner ends clear of the sheet instead of being covered by it. */
+private const val BANNER_BOTTOM_PADDING_DP = 36
 
 // Virtual pager so autoplay keeps sliding forward (slide 3 -> slide 1) instead of rewinding.
 private const val VIRTUAL_PAGE_COUNT = Int.MAX_VALUE
@@ -130,7 +131,7 @@ fun WelcomeContent(component: WelcomeComponent, modifier: Modifier = Modifier) {
 /**
  * V6 welcome: logo on the orange hero, a three-slide illustrated carousel (auto-advances forward in a loop
  * every 4.5 s until the user swipes or taps a dot, then stays put; no motion when the OS asks to reduce it)
- * and a white sheet that overlaps the hero with the entry actions. Static: no loading / empty / error.
+ * and a white sheet below the hero with the entry actions. Static: no loading / empty / error.
  */
 @Composable
 internal fun WelcomeScreen(
@@ -228,10 +229,10 @@ internal fun WelcomeScreen(
                             )
                         }
                     },
-                    modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = (SHEET_OVERLAP_DP + 8).dp),
+                    modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = BANNER_BOTTOM_PADDING_DP.dp),
                 )
             }
-            BottomSheetSurface(modifier = Modifier.offset(y = (-SHEET_OVERLAP_DP).dp)) {
+            BottomSheetSurface {
                 Column(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = TLifeSpacing.lg),
                     verticalArrangement = Arrangement.spacedBy(10.dp),

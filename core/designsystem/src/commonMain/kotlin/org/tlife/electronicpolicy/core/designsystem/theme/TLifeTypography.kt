@@ -59,7 +59,7 @@ internal fun tlifeTypography(): TLifeTypography {
         caption = style(kanit, FontWeight.Light, size = 12, lineHeight = 18),
         input = style(kanit, FontWeight.Light, size = 15, lineHeight = 22),
         code = style(kanit, FontWeight.Medium, size = 22, lineHeight = 28),
-        keypad = style(kanit, FontWeight.Medium, size = 25, lineHeight = 30),
+        keypad = style(kanit, FontWeight.Medium, size = 30, lineHeight = 36),
     )
 }
 

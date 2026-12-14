@@ -166,7 +166,7 @@ fun PinDots(filled: Int, total: Int, modifier: Modifier = Modifier, onHero: Bool
 }
 
 /**
- * V6 keypad: 3 columns that share the width (34dp side padding, 12dp row gap); every key is a true circle
+ * V6 keypad: 3 columns that share the width (34dp side padding, 14dp row gap); every key is a true circle
  * ([KEY_SIZE] dp) centred in its column. Bottom row: optional fingerprint key, 0, backspace. Keys fill #F6F3F0
  * and flash peach while pressed.
  */
@@ -181,7 +181,7 @@ fun NumericKeypad(
     val rows = listOf(listOf(1, 2, 3), listOf(4, 5, 6), listOf(7, 8, 9))
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 34.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
@@ -195,7 +195,7 @@ fun NumericKeypad(
                     Modifier.weight(1f),
                     stringResource(Res.string.pin_face_button),
                     TLifeIcons.Fingerprint,
-                    30,
+                    32,
                     onFace,
                 )
             } else {
@@ -207,14 +207,14 @@ fun NumericKeypad(
                 Modifier.weight(1f),
                 stringResource(Res.string.pin_delete),
                 TLifeIcons.Backspace,
-                26,
+                28,
                 onDelete,
             )
         }
     }
 }
 
-private const val KEY_SIZE = 72
+private const val KEY_SIZE = 80
 private const val OTP_RING_ALPHA = 0.14f
 private const val OTP_RING_DP = 4
 private const val OTP_RADIUS_DP = 14
