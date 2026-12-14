@@ -112,7 +112,12 @@ class HttpClientFactory(
                         }
                     when (result) {
                         is AppResult.Success -> {
-                            val renewed = AuthTokens(result.data.accessToken, result.data.refreshToken)
+                            val renewed =
+                                AuthTokens(
+                                    result.data.accessToken,
+                                    result.data.refreshToken,
+                                    tokens.load()?.customerId.orEmpty(),
+                                )
                             tokens.save(renewed)
                             BearerTokens(renewed.accessToken, renewed.refreshToken)
                         }

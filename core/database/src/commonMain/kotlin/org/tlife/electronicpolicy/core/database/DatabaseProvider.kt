@@ -82,7 +82,10 @@ internal class DefaultDatabaseProvider(
 
 internal class DatabaseUserDataCleaner(private val db: DatabaseProvider) : UserDataCleaner {
     override suspend fun clearUserData() {
-        db.database().consentQueries.deleteAll()
+        val database = db.database()
+        database.consentQueries.deleteAll()
+        database.policyQueries.deleteAllLists()
+        database.policyQueries.deleteAllDetails()
     }
 }
 

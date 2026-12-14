@@ -30,6 +30,9 @@ kotlin {
             implementation(project(":core:featureflag"))
             implementation(project(":feature:consent"))
             implementation(project(":feature:auth"))
+            implementation(project(":feature:home"))
+            implementation(project(":feature:policy"))
+            implementation(project(":feature:notification"))
 
             implementation(libs.koin.core)
             implementation(libs.decompose)

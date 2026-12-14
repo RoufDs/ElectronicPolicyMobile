@@ -1,5 +1,7 @@
 package org.tlife.electronicpolicy.core.navigation
 
+import kotlinx.coroutines.flow.Flow
+
 // Navigation contracts crossing feature boundaries. Features call these; only :shared
 // (RootComponent) implements them, so no feature ever imports another feature.
 
@@ -45,4 +47,48 @@ interface ConsentNav {
 /** Opens a URL in the in-app browser (Custom Tabs / SFSafariViewController) or an external one. */
 fun interface ExternalLinkLauncher {
     fun open(url: String)
+}
+
+/** Tabs of the signed-in app. Contact and Settings are not tabs yet (they open [Destination]). */
+enum class MainTab { Home, Policies, Inbox }
+
+/** Screens of later stages. Until they exist, opening one shows a "coming soon" dialog. */
+enum class Destination {
+    Claim,
+    ClaimHistory,
+    ChangeInfo,
+    ChangeHistory,
+    Pay,
+    PayHistory,
+    History,
+    Certificate,
+    Hospitals,
+    BuyOnline,
+    News,
+    Contact,
+    Settings,
+}
+
+/** Exits of feature:home, feature:policy and feature:notification (the signed-in app). */
+interface MainNav {
+    fun openTab(tab: MainTab)
+
+    /** The card menu of one policy (V6 12). */
+    fun openPolicyCard(policyId: String)
+
+    /** Policy information; [tab] is the index of the tab to show first. */
+    fun openPolicyInfo(policyId: String, tab: Int = 0)
+
+    /** A screen of a later stage, optionally for one policy. */
+    fun open(destination: Destination, policyId: String? = null)
+
+    fun back()
+}
+
+/**
+ * Number of unread notifications, provided by feature:notification and read by Home and the tab bar,
+ * so those never import the notification feature.
+ */
+fun interface UnreadCountSource {
+    fun observe(): Flow<Int>
 }

@@ -108,7 +108,10 @@ class AuthRepositoryTest {
         runTest {
             repository.requestOtp(validIdentity)
             assertEquals(AppResult.Success(Unit), repository.verifyOtp("482913"))
-            assertEquals(AuthTokens("mock-access-token", "mock-refresh-token"), tokens.tokens)
+            assertEquals(
+                AuthTokens("mock-access-token", "mock-refresh-token", "C-0000123"),
+                tokens.tokens,
+            )
             assertEquals(SessionState.PinSetupPending, session.state.value)
             assertNull(repository.currentOtpSession())
         }

@@ -40,6 +40,7 @@ sealed interface SessionState {
  * Credentials always belong to one customer: a session never starts with a PIN, biometric flag or
  * per-customer data left over from a previous one.
  */
+@Suppress("TooManyFunctions") // one place for the whole session lifecycle (lock, unlock, expiry, customer id)
 class SessionManager(
     private val tokens: TokenStore,
     private val pinStore: PinStore,
@@ -88,6 +89,17 @@ class SessionManager(
             }
         mutableState.value = next
     }
+
+    /** Owner of the signed-in tokens: part of every per-customer cache key. Null before registration. */
+    @Suppress("TooGenericExceptionCaught", "SwallowedException") // unreadable storage = no customer
+    suspend fun customerId(): String? =
+        try {
+            tokens.load()?.customerId?.takeIf { it.isNotEmpty() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
 
     fun onBackground() {
         backgroundAt = clock.now()

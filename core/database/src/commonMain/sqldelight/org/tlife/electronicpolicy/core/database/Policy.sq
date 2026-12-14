@@ -1,0 +1,46 @@
+-- Cached policy cards: one row per customer holding the whole list as JSON, so an empty list is still a
+-- valid cache entry. fetched_at (epoch millis) drives the cache lifetime and "ข้อมูล ณ วันที่".
+CREATE TABLE policy_list (
+    customer_id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    fetched_at INTEGER NOT NULL
+);
+
+-- Cached policy details (the tabs of "ข้อมูลกรมธรรม์"), one row per customer and policy.
+CREATE TABLE policy_detail (
+    customer_id TEXT NOT NULL,
+    policy_id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    fetched_at INTEGER NOT NULL,
+    PRIMARY KEY (customer_id, policy_id)
+);
+
+selectList:
+SELECT payload, fetched_at
+FROM policy_list
+WHERE customer_id = ?;
+
+upsertList:
+INSERT OR REPLACE INTO policy_list(customer_id, payload, fetched_at)
+VALUES (?, ?, ?);
+
+deleteList:
+DELETE FROM policy_list WHERE customer_id = ?;
+
+selectDetail:
+SELECT payload, fetched_at
+FROM policy_detail
+WHERE customer_id = ? AND policy_id = ?;
+
+upsertDetail:
+INSERT OR REPLACE INTO policy_detail(customer_id, policy_id, payload, fetched_at)
+VALUES (?, ?, ?, ?);
+
+deleteDetail:
+DELETE FROM policy_detail WHERE customer_id = ? AND policy_id = ?;
+
+deleteAllLists:
+DELETE FROM policy_list;
+
+deleteAllDetails:
+DELETE FROM policy_detail;

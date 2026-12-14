@@ -33,7 +33,11 @@ import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.ui.Regi
 import org.tlife.electronicpolicy.feature.auth.presentation.splash.SplashContent
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.ui.WelcomeContent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ui.ConsentContent
+import org.tlife.electronicpolicy.feature.policy.presentation.card.ui.PolicyCardContent
+import org.tlife.electronicpolicy.feature.policy.presentation.info.ui.PolicyInfoContent
+import org.tlife.electronicpolicy.main.ui.MainScreen
 import org.tlife.electronicpolicy.root.RootComponent
+import org.tlife.electronicpolicy.root.ui.ComingSoonDialog
 import org.tlife.electronicpolicy.root.ui.PlaceholderScreen
 
 @Composable
@@ -85,11 +89,24 @@ fun App(root: RootComponent) {
                         BiometricSetupContent(instance.component)
                     }
 
+                    is RootComponent.Child.Main -> {
+                        MainScreen(instance.component)
+                    }
+
+                    is RootComponent.Child.PolicyCard -> {
+                        PolicyCardContent(instance.component)
+                    }
+
+                    is RootComponent.Child.PolicyInfo -> {
+                        PolicyInfoContent(instance.component)
+                    }
+
                     is RootComponent.Child.Placeholder -> {
                         PlaceholderScreen(instance)
                     }
                 }
             }
+            ComingSoonDialog(root)
             MessageOverlays(root.messages)
         }
     }

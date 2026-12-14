@@ -46,3 +46,6 @@ include(":core:testing")
 
 include(":feature:consent")
 include(":feature:auth")
+include(":feature:home")
+include(":feature:policy")
+include(":feature:notification")

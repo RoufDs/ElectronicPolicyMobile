@@ -21,6 +21,8 @@ import org.tlife.electronicpolicy.core.common.log.NoOpLogger
 import org.tlife.electronicpolicy.core.database.SqlDriverFactory
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
+import org.tlife.electronicpolicy.core.navigation.Destination
+import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAuthenticator
 import org.tlife.electronicpolicy.core.security.biometric.BiometricAvailability
 import org.tlife.electronicpolicy.core.security.biometric.DeviceSettingsLauncher
@@ -34,8 +36,8 @@ import org.tlife.electronicpolicy.core.testing.TestDispatcherProvider
 import org.tlife.electronicpolicy.core.testing.runStoreTest
 import org.tlife.electronicpolicy.di.appModules
 import org.tlife.electronicpolicy.feature.auth.presentation.biometric.BiometricSetupStore
+import org.tlife.electronicpolicy.feature.auth.presentation.login.LoginStore
 import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupStore
-import org.tlife.electronicpolicy.root.PlaceholderKind
 import org.tlife.electronicpolicy.root.RootComponent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -112,6 +114,7 @@ class RootComponentTest {
                 session = get(),
                 authFactory = get(),
                 consentFactory = get(),
+                mainDependencies = get(),
                 isDebug = true,
             )
         lifecycle.resume()
@@ -148,11 +151,14 @@ class RootComponentTest {
         return harness
     }
 
+    private fun TestScope.unlock(harness: Harness) {
+        val login = assertIs<RootComponent.Child.Login>(harness.active)
+        "135790".forEach { login.component.onIntent(LoginStore.Intent.EnterDigit(it - '0')) }
+        advanceUntilIdle()
+    }
+
     private suspend fun TestScope.reachBiometricOffer(koin: Koin): Harness =
         setPin(koin).also { assertIs<RootComponent.Child.BiometricSetup>(it.active) }
-
-    private fun assertPlaceholder(kind: PlaceholderKind, child: RootComponent.Child) =
-        assertEquals(kind, assertIs<RootComponent.Child.Placeholder>(child).kind)
 
     @Test
     fun restoredStackIsRecreatedWithoutCrashing() =
@@ -195,9 +201,51 @@ class RootComponentTest {
         runStoreTest {
             biometric.availability = BiometricAvailability.Unavailable
             withGraph { koin ->
-                val done = assertIs<RootComponent.Child.RegisterDone>(setPin(koin).active)
-                done.component.onContinue()
+                val harness = setPin(koin)
+                assertIs<RootComponent.Child.RegisterDone>(harness.active).component.onContinue()
                 advanceUntilIdle()
+                // Continuing locks the session on purpose (V6): the PIN login opens the app.
+                assertIs<RootComponent.Child.Login>(harness.active)
+                unlock(harness)
+                val main = assertIs<RootComponent.Child.Main>(harness.active).component
+                assertEquals(MainTab.Home, main.selectedTab)
+            }
+        }
+
+    @Test
+    fun signedInShellSwitchesTabs() =
+        runStoreTest {
+            biometric.availability = BiometricAvailability.Unavailable
+            withGraph { koin ->
+                val harness = setPin(koin)
+                assertIs<RootComponent.Child.RegisterDone>(harness.active).component.onContinue()
+                advanceUntilIdle()
+                unlock(harness)
+                val main = assertIs<RootComponent.Child.Main>(harness.active).component
+
+                main.select(MainTab.Inbox)
+                assertEquals(MainTab.Inbox, main.selectedTab)
+                main.select(MainTab.Policies)
+                assertEquals(MainTab.Policies, main.selectedTab)
+            }
+        }
+
+    @Test
+    fun laterStageScreensOpenTheComingSoonDialogAndContactDoesNotSwitchTabs() =
+        runStoreTest {
+            biometric.availability = BiometricAvailability.Unavailable
+            withGraph { koin ->
+                val harness = setPin(koin)
+                assertIs<RootComponent.Child.RegisterDone>(harness.active).component.onContinue()
+                advanceUntilIdle()
+                unlock(harness)
+                val main = assertIs<RootComponent.Child.Main>(harness.active).component
+
+                main.openContact()
+                assertEquals(Destination.Contact, harness.root.comingSoon.value)
+                assertEquals(MainTab.Home, main.selectedTab)
+                harness.root.dismissComingSoon()
+                assertEquals(null, harness.root.comingSoon.value)
             }
         }
 

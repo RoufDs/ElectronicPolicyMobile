@@ -85,7 +85,13 @@ internal class AuthRepositoryImpl(
             // Saving the new customer's tokens and clearing the previous customer's PIN go together:
             // leaving the screen in between must not pair new tokens with an old PIN.
             withContext(NonCancellable) {
-                tokens.save(AuthTokens(accessToken = dto.accessToken, refreshToken = dto.refreshToken))
+                tokens.save(
+                    AuthTokens(
+                        accessToken = dto.accessToken,
+                        refreshToken = dto.refreshToken,
+                        customerId = dto.customerId,
+                    ),
+                )
                 otpSession = null
                 session.onRegistered()
             }

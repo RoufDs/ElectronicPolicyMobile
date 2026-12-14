@@ -100,6 +100,7 @@ internal class AuthMockRoutes(
                     buildJsonObject {
                         put("accessToken", "mock-access-token")
                         put("refreshToken", "mock-refresh-token")
+                        put("customerId", MOCK_CUSTOMER_ID)
                     },
                 )
             }
@@ -127,6 +128,7 @@ internal class AuthMockRoutes(
     private fun JsonObject?.string(key: String): String? = this?.get(key)?.jsonPrimitive?.contentOrNull
 
     private companion object {
+        const val MOCK_CUSTOMER_ID = "C-0000123"
         const val DEFAULT_MOBILE = "0891235678"
         const val MOBILE_ATTEMPT_EXCEEDED = "0800000000"
         const val MOBILE_NOT_CUSTOMER = "0899999999"

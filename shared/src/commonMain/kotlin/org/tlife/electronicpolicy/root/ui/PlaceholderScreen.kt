@@ -24,7 +24,6 @@ import org.tlife.electronicpolicy.core.resources.Res
 import org.tlife.electronicpolicy.core.resources.placeholder_body
 import org.tlife.electronicpolicy.core.resources.placeholder_contact_title
 import org.tlife.electronicpolicy.core.resources.placeholder_continue_debug
-import org.tlife.electronicpolicy.core.resources.placeholder_main_title
 import org.tlife.electronicpolicy.core.resources.placeholder_reset_debug
 import org.tlife.electronicpolicy.root.PlaceholderKind
 import org.tlife.electronicpolicy.root.RootComponent
@@ -35,7 +34,6 @@ internal fun PlaceholderScreen(child: RootComponent.Child.Placeholder, modifier:
     val colors = TLifeTheme.colors
     val title =
         when (child.kind) {
-            PlaceholderKind.Main -> Res.string.placeholder_main_title
             PlaceholderKind.Contact -> Res.string.placeholder_contact_title
         }
     Column(

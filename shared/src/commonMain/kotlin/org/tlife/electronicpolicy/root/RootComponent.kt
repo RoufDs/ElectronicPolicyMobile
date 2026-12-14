@@ -5,6 +5,7 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.pop
+import com.arkivanov.decompose.router.stack.popTo
 import com.arkivanov.decompose.router.stack.pushNew
 import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.router.stack.replaceCurrent
@@ -12,6 +13,8 @@ import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.coroutines.coroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.mp.KoinPlatform
@@ -22,6 +25,9 @@ import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
 import org.tlife.electronicpolicy.core.navigation.AuthNav
 import org.tlife.electronicpolicy.core.navigation.ConsentNav
+import org.tlife.electronicpolicy.core.navigation.Destination
+import org.tlife.electronicpolicy.core.navigation.MainNav
+import org.tlife.electronicpolicy.core.navigation.MainTab
 import org.tlife.electronicpolicy.core.resources.AppLocale
 import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.feature.auth.presentation.AuthComponentFactory
@@ -34,6 +40,10 @@ import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.Registe
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.WelcomeComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponentFactory
+import org.tlife.electronicpolicy.feature.policy.presentation.card.PolicyCardComponent
+import org.tlife.electronicpolicy.feature.policy.presentation.info.PolicyInfoComponent
+import org.tlife.electronicpolicy.main.MainComponent
+import org.tlife.electronicpolicy.main.MainDependencies
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -46,6 +56,7 @@ class RootComponent internal constructor(
     private val session: SessionManager,
     private val authFactory: AuthComponentFactory,
     private val consentFactory: ConsentComponentFactory,
+    private val mainDependencies: MainDependencies,
     val isDebug: Boolean,
     val messages: AppMessages = AppMessages(),
     val locale: AppLocale = AppLocale(store = InMemoryLanguageStore()),
@@ -100,6 +111,33 @@ class RootComponent internal constructor(
             override fun back() = navigation.pop()
         }
 
+    private val comingSoonState = MutableStateFlow<Destination?>(null)
+
+    /** The later-stage screen the user just tried to open; shown as a "coming soon" dialog until dismissed. */
+    val comingSoon: StateFlow<Destination?> = comingSoonState
+
+    // Exits of the signed-in screens. Cards and info are pushed over Main, so the tab bar is hidden there.
+    private val mainNav =
+        object : MainNav {
+            override fun openTab(tab: MainTab) {
+                mainIndex().takeIf { it >= 0 }?.let(navigation::popTo)
+                mainComponent()?.select(tab)
+            }
+
+            override fun openPolicyCard(policyId: String) = navigation.pushNew(Config.PolicyCard(policyId))
+
+            override fun openPolicyInfo(policyId: String, tab: Int) =
+                navigation.pushNew(
+                    Config.PolicyInfo(policyId, tab),
+                )
+
+            override fun open(destination: Destination, policyId: String?) {
+                comingSoonState.value = destination
+            }
+
+            override fun back() = navigation.pop()
+        }
+
     val stack: Value<ChildStack<*, Child>> =
         childStack(
             source = navigation,
@@ -121,6 +159,15 @@ class RootComponent internal constructor(
             }
             session.state.collect(::onSessionState)
         }
+    }
+
+    private fun mainIndex(): Int = stack.value.items.indexOfFirst { it.configuration == Config.Main }
+
+    private fun mainComponent(): MainComponent? =
+        stack.value.items.firstNotNullOfOrNull { (it.instance as? Child.Main)?.component }
+
+    fun dismissComingSoon() {
+        comingSoonState.value = null
     }
 
     private fun onSessionState(state: SessionState) {
@@ -180,7 +227,7 @@ class RootComponent internal constructor(
                 state == SessionState.Active
             }
 
-            Config.Main -> {
+            Config.Main, is Config.PolicyCard, is Config.PolicyInfo -> {
                 state == SessionState.Active
             }
 
@@ -224,10 +271,15 @@ class RootComponent internal constructor(
             }
 
             Config.Main -> {
-                Child.Placeholder(
-                    kind = PlaceholderKind.Main,
-                    onReset = ::resetOnboarding.takeIf { isDebug },
-                )
+                Child.Main(MainComponent(context, mainNav, mainDependencies))
+            }
+
+            is Config.PolicyCard -> {
+                Child.PolicyCard(mainDependencies.policy.card(context, mainNav, config.policyId))
+            }
+
+            is Config.PolicyInfo -> {
+                Child.PolicyInfo(mainDependencies.policy.info(context, mainNav, config.policyId, config.tab))
             }
 
             Config.Login -> {
@@ -240,7 +292,7 @@ class RootComponent internal constructor(
         }
 
     /** Debug only: forget tokens and PIN so onboarding can be run again. */
-    private fun resetOnboarding() {
+    fun resetOnboarding() {
         scope.launch { session.reset() }
     }
 
@@ -262,6 +314,12 @@ class RootComponent internal constructor(
         class RegisterDone(val component: RegisterDoneComponent) : Child
 
         class Login(val component: LoginComponent) : Child
+
+        class Main(val component: MainComponent) : Child
+
+        class PolicyCard(val component: PolicyCardComponent) : Child
+
+        class PolicyInfo(val component: PolicyInfoComponent) : Child
 
         /** Screens outside section "1 · เข้าใช้งานครั้งแรก". */
         class Placeholder(
@@ -296,10 +354,14 @@ class RootComponent internal constructor(
         @Serializable data object Login : Config
 
         @Serializable data object RegisterDone : Config
+
+        @Serializable data class PolicyCard(val policyId: String) : Config
+
+        @Serializable data class PolicyInfo(val policyId: String, val tab: Int) : Config
     }
 }
 
-enum class PlaceholderKind { Main, Contact }
+enum class PlaceholderKind { Contact }
 
 /** Default for tests and previews: nothing is persisted. */
 internal class InMemoryLanguageStore : LanguageStore {
@@ -322,6 +384,7 @@ fun createRootComponent(componentContext: ComponentContext): RootComponent {
         session = koin.get(),
         authFactory = koin.get(),
         consentFactory = koin.get(),
+        mainDependencies = koin.get(),
         isDebug = koin.get<AppConfig>().isDebug,
         messages = koin.get(),
         locale = koin.get(),

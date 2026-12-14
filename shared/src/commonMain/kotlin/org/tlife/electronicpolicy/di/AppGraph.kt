@@ -28,6 +28,10 @@ import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.core.security.di.securityModule
 import org.tlife.electronicpolicy.feature.auth.di.authModule
 import org.tlife.electronicpolicy.feature.consent.di.consentModule
+import org.tlife.electronicpolicy.feature.home.di.homeModule
+import org.tlife.electronicpolicy.feature.notification.di.notificationModule
+import org.tlife.electronicpolicy.feature.policy.di.policyModule
+import org.tlife.electronicpolicy.main.MainDependencies
 
 /** The single place where every core and feature module is assembled (the "composeApp" role). */
 fun appModules(config: AppConfig): List<Module> =
@@ -38,6 +42,7 @@ fun appModules(config: AppConfig): List<Module> =
             single<AppLogger> { PlatformLogger(debugEnabled = config.isDebug) }
             single<FeatureFlagProvider> { StaticFeatureFlagProvider() }
             single { AppMessages() }
+            single { MainDependencies(home = get(), policy = get(), notification = get(), unreadCount = get()) }
             single<LanguageStore> { SecureLanguageStore(storage = get()) }
             single {
                 AppLocale(
@@ -59,6 +64,9 @@ fun appModules(config: AppConfig): List<Module> =
         mviModule,
         consentModule,
         authModule,
+        homeModule,
+        policyModule,
+        notificationModule,
     )
 
 /** Called exactly once per process: Application.onCreate on Android, app scope on iOS. */

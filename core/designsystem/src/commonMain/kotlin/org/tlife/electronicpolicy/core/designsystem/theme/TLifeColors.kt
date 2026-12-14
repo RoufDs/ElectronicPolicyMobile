@@ -44,6 +44,10 @@ data class TLifeColors(
     /** Light orange tint for icon tiles and chips (V6 "peach"). */
     val peach: Color,
     val skeleton: Color,
+    /** Policy card that is no longer in force (V6 `.pcard.ended`): surface, left rail and corner decoration. */
+    val cardEnded: Color,
+    val cardEndedRail: Color,
+    val cardEndedDecor: Color,
     val field: Color,
     val fieldLine: Color,
     /** Border of the scrollable legal-text box (V6 `.tc`). */
@@ -91,6 +95,9 @@ val LightTLifeColors =
         gradEnd = Color(0xFFF7AE6A),
         peach = Color(0xFFFDE8D8),
         skeleton = Color(0xFFE6E6E6),
+        cardEnded = Color(0xFFFAFAFA),
+        cardEndedRail = Color(0xFFC4C4C4),
+        cardEndedDecor = Color(0xFFF0F0F0),
         field = Color(0xFFFFFFFF),
         fieldLine = Color(0xFFECE7E2),
         boxLine = Color(0xFFE2E2E2),
@@ -135,6 +142,9 @@ val DarkTLifeColors =
         gradEnd = Color(0xFFFFB27A),
         peach = Color(0xFF3A2A1E),
         skeleton = Color(0xFF2A2F36),
+        cardEnded = Color(0xFF1A1D21),
+        cardEndedRail = Color(0xFF4A515A),
+        cardEndedDecor = Color(0xFF22262B),
         field = Color(0xFF1E2227),
         fieldLine = Color(0xFF3A414A),
         boxLine = Color(0xFF454D57),

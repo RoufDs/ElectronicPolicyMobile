@@ -38,6 +38,10 @@ internal data class VerifyOtpRequestDto(val otpRef: String, val otp: String) {
 }
 
 @Serializable
-internal data class TokenPairDto(val accessToken: String, val refreshToken: String) {
+internal data class TokenPairDto(
+    val accessToken: String,
+    val refreshToken: String,
+    val customerId: String = "",
+) {
     override fun toString(): String = "TokenPairDto(****)"
 }
