@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,8 +36,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.tlife.electronicpolicy.core.designsystem.animation.rememberReducedMotion
 import org.tlife.electronicpolicy.core.designsystem.theme.TLifeSpacing
 import org.tlife.electronicpolicy.core.designsystem.theme.TLifeTheme
@@ -123,7 +126,7 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier, onBrand: Boolean = fal
     Box(
         modifier =
             modifier
-                .heightIn(min = 17.dp)
+                .defaultMinSize(minWidth = BADGE_SIZE, minHeight = BADGE_SIZE)
                 .background(background, TLifeTheme.shapes.pill)
                 .border(2.dp, if (onBrand) colors.primary else colors.surface, TLifeTheme.shapes.pill)
                 .padding(horizontal = 4.dp),
@@ -131,11 +134,19 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier, onBrand: Boolean = fal
     ) {
         Text(
             text = if (count > BADGE_MAX) "$BADGE_MAX+" else count.toString(),
-            style = TLifeTheme.typography.caption,
+            style =
+                TLifeTheme.typography.caption.copy(
+                    lineHeight = BADGE_TEXT_SIZE,
+                    // Kanit's tall ascent/descent would push the digit off centre; trim it away.
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                ),
             color = foreground,
         )
     }
 }
+
+private val BADGE_SIZE = 20.dp
+private val BADGE_TEXT_SIZE = 12.sp
 
 /** White rounded card with the V6 soft shadow; content is laid out in a padded column. */
 @Composable

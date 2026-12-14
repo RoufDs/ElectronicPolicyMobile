@@ -198,9 +198,17 @@ private fun HomeHero(content: HomeContent?, unread: Int, onIntent: (HomeStore.In
                     } else {
                         stringResource(Res.string.tab_inbox)
                     }
-                HeroButton(onClick = { onIntent(HomeStore.Intent.OpenNotifications) }, description = bellLabel) {
+                HeroButton(
+                    onClick = { onIntent(HomeStore.Intent.OpenNotifications) },
+                    description = bellLabel,
+                    badge =
+                        if (unread > 0) {
+                            { CountBadge(unread, onBrand = true, modifier = Modifier.align(Alignment.TopEnd)) }
+                        } else {
+                            null
+                        },
+                ) {
                     Icon(TLifeFilledIcons.Bell, null, tint = colors.onHero, modifier = Modifier.size(21.dp))
-                    if (unread > 0) CountBadge(unread, onBrand = true, modifier = Modifier.align(Alignment.TopEnd))
                 }
                 Box(Modifier.width(8.dp))
                 HeroButton(onClick = {
@@ -233,28 +241,33 @@ private fun HomeHero(content: HomeContent?, unread: Int, onIntent: (HomeStore.In
 private fun HeroButton(
     onClick: () -> Unit,
     description: String,
+    badge: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
     val colors = TLifeTheme.colors
-    Box(
-        modifier =
-            Modifier
-                .size(TLifeSpacing.touchTarget)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
+    // The outer box is not clipped, so a badge can overlap the circle's edge without being cut off.
+    Box(modifier = Modifier.size(TLifeSpacing.touchTarget)) {
         Box(
             modifier =
                 Modifier
-                    .size(40.dp)
+                    .matchParentSize()
                     .clip(CircleShape)
-                    .background(colors.onHero.copy(alpha = 0.18f))
-                    .border(1.dp, colors.onHero.copy(alpha = 0.38f), CircleShape),
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .semantics { contentDescription = description },
             contentAlignment = Alignment.Center,
-            content = content,
-        )
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(colors.onHero.copy(alpha = 0.18f))
+                        .border(1.dp, colors.onHero.copy(alpha = 0.38f), CircleShape),
+                contentAlignment = Alignment.Center,
+                content = content,
+            )
+        }
+        badge?.invoke(this)
     }
 }
 
