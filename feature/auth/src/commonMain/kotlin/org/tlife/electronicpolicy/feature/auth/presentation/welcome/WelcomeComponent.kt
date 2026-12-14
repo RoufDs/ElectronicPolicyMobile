@@ -52,6 +52,9 @@ class WelcomeComponent internal constructor(
         if (registered.value) nav.back() else messages.toast(notRegisteredMessage)
     }
 
+    /** Links whose screens come in a later stage (partner hospitals, buy online). */
+    fun onComingSoon(message: String) = messages.toast(message)
+
     /** Wipes the registration; the session turns Expired and the root shows the unregistered Welcome. */
     fun onRegisterAgain() {
         scope.launch { resetRegistration(Unit) }

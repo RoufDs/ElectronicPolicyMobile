@@ -35,6 +35,9 @@
     <string name="welcome_feature_notifications">รับแจ้งเตือนเมื่อสถานะเคลมเปลี่ยน</string>
     <string name="welcome_start">เริ่มใช้งาน</string>
     <string name="welcome_contact">ติดต่อเรา</string>
+    <string name="welcome_hospitals">โรงพยาบาลคู่สัญญา</string>
+    <string name="welcome_buy_online">ซื้อประกันออนไลน์</string>
+    <string name="welcome_coming_soon">เร็ว ๆ นี้</string>
 
     <!-- 02 Consent -->
     <string name="consent_title">ข้อตกลงและเงื่อนไข</string>

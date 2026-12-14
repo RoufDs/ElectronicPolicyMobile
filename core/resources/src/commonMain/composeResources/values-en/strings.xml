@@ -34,6 +34,9 @@
     <string name="welcome_feature_notifications">Get notified when a claim status changes</string>
     <string name="welcome_start">Get started</string>
     <string name="welcome_contact">Contact us</string>
+    <string name="welcome_hospitals">Partner hospitals</string>
+    <string name="welcome_buy_online">Buy insurance online</string>
+    <string name="welcome_coming_soon">Coming soon</string>
 
     <!-- 02 Consent -->
     <string name="consent_title">Terms and conditions</string>

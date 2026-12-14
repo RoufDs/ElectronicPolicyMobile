@@ -2,9 +2,11 @@ package org.tlife.electronicpolicy.feature.auth.presentation.welcome.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -22,6 +26,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -57,7 +68,7 @@ import org.tlife.electronicpolicy.core.designsystem.component.OutlinedPillButton
 import org.tlife.electronicpolicy.core.designsystem.component.PagerDots
 import org.tlife.electronicpolicy.core.designsystem.component.PrimaryButton
 import org.tlife.electronicpolicy.core.designsystem.component.SegmentedControl
-import org.tlife.electronicpolicy.core.designsystem.component.TextActionButton
+import org.tlife.electronicpolicy.core.designsystem.icon.TLifeFilledIcons
 import org.tlife.electronicpolicy.core.designsystem.illustration.ClaimArt
 import org.tlife.electronicpolicy.core.designsystem.illustration.PolicyPhoneArt
 import org.tlife.electronicpolicy.core.designsystem.illustration.QrPayArt
@@ -68,8 +79,11 @@ import org.tlife.electronicpolicy.core.resources.Res
 import org.tlife.electronicpolicy.core.resources.action_cancel
 import org.tlife.electronicpolicy.core.resources.app_logo_description
 import org.tlife.electronicpolicy.core.resources.logo_white
+import org.tlife.electronicpolicy.core.resources.welcome_buy_online
+import org.tlife.electronicpolicy.core.resources.welcome_coming_soon
 import org.tlife.electronicpolicy.core.resources.welcome_contact
 import org.tlife.electronicpolicy.core.resources.welcome_footer
+import org.tlife.electronicpolicy.core.resources.welcome_hospitals
 import org.tlife.electronicpolicy.core.resources.welcome_login
 import org.tlife.electronicpolicy.core.resources.welcome_login_first
 import org.tlife.electronicpolicy.core.resources.welcome_pager_description
@@ -90,6 +104,14 @@ private const val AUTO_ADVANCE_MS = 4500L
 
 /** Room under the pager dots, so the banner ends clear of the sheet instead of being covered by it. */
 private const val BANNER_BOTTOM_PADDING_DP = 36
+
+/** V6: the white sheet rides up over the hero by 28dp. */
+private const val SHEET_OVERLAP_DP = 28
+
+private val HERO_MIN_HEIGHT = 440.dp
+
+/** Header row + dots + their paddings: what the hero holds besides the slide area. */
+private val HERO_CHROME_HEIGHT = 190.dp
 
 // Virtual pager so autoplay keeps sliding forward (slide 3 -> slide 1) instead of rewinding.
 private const val VIRTUAL_PAGE_COUNT = Int.MAX_VALUE
@@ -113,11 +135,13 @@ private val START_PAGE = (VIRTUAL_PAGE_COUNT / 2).let { it - it % slides.size }
 @Composable
 fun WelcomeContent(component: WelcomeComponent, modifier: Modifier = Modifier) {
     val notRegistered = stringResource(Res.string.welcome_login_first)
+    val comingSoon = stringResource(Res.string.welcome_coming_soon)
     val registered by component.registered.collectAsState()
     val language by component.language.collectAsState()
     WelcomeScreen(
         onStart = component::onStart,
         onContact = component::onContact,
+        onComingSoon = { component.onComingSoon(comingSoon) },
         onLogin = { component.onLogin(notRegistered) },
         modifier = modifier,
         registered = registered,
@@ -138,6 +162,7 @@ internal fun WelcomeScreen(
     onStart: () -> Unit,
     onContact: () -> Unit,
     modifier: Modifier = Modifier,
+    onComingSoon: () -> Unit = {},
     onLogin: () -> Unit = {},
     registered: Boolean = false,
     onRegisterAgain: () -> Unit = {},
@@ -178,9 +203,15 @@ internal fun WelcomeScreen(
             onDismiss = { confirmRegisterAgain = false },
         )
     }
-    Column(modifier = modifier.fillMaxSize().background(colors.surface)) {
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            HeroHeader(modifier = Modifier.heightIn(min = 440.dp)) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize().background(colors.surface)) {
+        // V6: the hero fills whatever the sheet leaves, so the sheet sits at the bottom of any screen height;
+        // when the content is taller than the screen (small phone, big font) the whole page scrolls.
+        val density = LocalDensity.current
+        var sheetHeight by remember { mutableStateOf(0.dp) }
+        val heroMin = maxOf(HERO_MIN_HEIGHT, maxHeight - sheetHeight)
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            // Square bottom: the sheet overlaps it, so rounded hero corners would peek out beside the sheet's.
+            HeroHeader(modifier = Modifier.heightIn(min = heroMin), shape = RectangleShape) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -199,19 +230,26 @@ internal fun WelcomeScreen(
                         modifier = Modifier.width(104.dp),
                     )
                 }
-                HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
-                    val slide = slides[page % slides.size]
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        slide.art(Modifier.fillMaxWidth().heightIn(max = 224.dp))
-                        // Every page reserves the tallest slide's text so the pager (and the sheet below it)
-                        // keeps one height while sliding, whatever the language, width or font scale.
-                        Box {
-                            slides.forEach { s ->
-                                val hidden = Modifier.alpha(0f).clearAndSetSemantics { }
-                                SlideText(slide = s, modifier = if (s === slide) Modifier else hidden)
+                // The slide area takes whatever height is left (tall screens) and centres the slide in it, like the
+                // V6 flex art area; on short screens it just wraps the slide.
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = heroMin - HERO_CHROME_HEIGHT),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
+                        val slide = slides[page % slides.size]
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            slide.art(Modifier.fillMaxWidth().heightIn(max = 224.dp))
+                            // Every page reserves the tallest slide's text so the pager (and the sheet below it)
+                            // keeps one height while sliding, whatever the language, width or font scale.
+                            Box {
+                                slides.forEach { s ->
+                                    val hidden = Modifier.alpha(0f).clearAndSetSemantics { }
+                                    SlideText(slide = s, modifier = if (s === slide) Modifier else hidden)
+                                }
                             }
                         }
                     }
@@ -229,12 +267,30 @@ internal fun WelcomeScreen(
                             )
                         }
                     },
-                    modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = BANNER_BOTTOM_PADDING_DP.dp),
+                    modifier =
+                        Modifier.padding(
+                            start = 20.dp,
+                            top = 4.dp,
+                            bottom =
+                                BANNER_BOTTOM_PADDING_DP.dp + SHEET_OVERLAP_DP.dp,
+                        ),
                 )
             }
-            BottomSheetSurface {
+            BottomSheetSurface(
+                modifier =
+                    Modifier
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val overlap = SHEET_OVERLAP_DP.dp.roundToPx()
+                            layout(placeable.width, placeable.height - overlap) { placeable.place(0, -overlap) }
+                        }.onSizeChanged { sheetHeight = with(density) { it.height.toDp() } },
+            ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = TLifeSpacing.lg),
+                    modifier =
+                        Modifier
+                            .padding(
+                                horizontal = 18.dp,
+                            ).padding(top = TLifeSpacing.sm, bottom = TLifeSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -248,15 +304,10 @@ internal fun WelcomeScreen(
                         PrimaryButton(text = stringResource(Res.string.welcome_register), onClick = onStart)
                         OutlinedPillButton(text = stringResource(Res.string.welcome_login), onClick = onLogin)
                     }
-                    TextActionButton(
-                        text = stringResource(Res.string.welcome_contact),
-                        onClick = onContact,
-                        modifier = Modifier.fillMaxWidth(),
-                        fontWeight = FontWeight.Medium,
-                    )
+                    WelcomeLinks(onComingSoon = onComingSoon, onContact = onContact)
                     Text(
                         text = footerText(versionName),
-                        style = typography.caption,
+                        style = typography.caption.copy(fontSize = FOOTER_SP.sp),
                         color = colors.textMuted,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
@@ -266,6 +317,44 @@ internal fun WelcomeScreen(
         }
     }
 }
+
+private const val FOOTER_SP = 10.5f
+
+/** V6 link row under the buttons: partner hospitals, buy online, contact (divider above, orange 18dp icons). */
+@Composable
+private fun WelcomeLinks(onComingSoon: () -> Unit, onContact: () -> Unit) {
+    val colors = TLifeTheme.colors
+    Column(modifier = Modifier.fillMaxWidth().padding(top = TLifeSpacing.xs)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = TLifeSpacing.xs),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            WelcomeLink(TLifeFilledIcons.Hospital, stringResource(Res.string.welcome_hospitals), onComingSoon)
+            WelcomeLink(TLifeFilledIcons.Cart, stringResource(Res.string.welcome_buy_online), onComingSoon)
+            WelcomeLink(TLifeFilledIcons.Phone, stringResource(Res.string.welcome_contact), onContact)
+        }
+    }
+}
+
+@Composable
+private fun WelcomeLink(icon: ImageVector, text: String, onClick: () -> Unit) {
+    val colors = TLifeTheme.colors
+    Row(
+        modifier =
+            Modifier
+                .sizeIn(minHeight = TLifeSpacing.touchTarget)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.brand, modifier = Modifier.size(18.dp))
+        Text(text = text, style = TLifeTheme.typography.caption.copy(fontSize = LINK_SP.sp), color = colors.text)
+    }
+}
+
+private const val LINK_SP = 12f
 
 private const val SUBTITLE_ALPHA = 0.95f
 
