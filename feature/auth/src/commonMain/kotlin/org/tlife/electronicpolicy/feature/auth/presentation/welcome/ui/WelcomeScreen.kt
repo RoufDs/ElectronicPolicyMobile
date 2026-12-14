@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +34,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +90,9 @@ import org.tlife.electronicpolicy.feature.auth.presentation.welcome.WelcomeCompo
 private const val AUTO_ADVANCE_MS = 4500L
 private const val SHEET_OVERLAP_DP = 28
 
+// Virtual pager so autoplay keeps sliding forward (slide 3 -> slide 1) instead of rewinding.
+private const val VIRTUAL_PAGE_COUNT = Int.MAX_VALUE
+
 private class Slide(
     val art: @Composable (Modifier) -> Unit,
     val title: StringResource,
@@ -99,6 +105,9 @@ private val slides =
         Slide({ ClaimArt(it) }, Res.string.welcome_slide2_title, Res.string.welcome_slide2_subtitle),
         Slide({ QrPayArt(it) }, Res.string.welcome_slide3_title, Res.string.welcome_slide3_subtitle),
     )
+
+/** Middle of the virtual range, aligned so it maps to slide 0. */
+private val START_PAGE = (VIRTUAL_PAGE_COUNT / 2).let { it - it % slides.size }
 
 @Composable
 fun WelcomeContent(component: WelcomeComponent, modifier: Modifier = Modifier) {
@@ -119,9 +128,9 @@ fun WelcomeContent(component: WelcomeComponent, modifier: Modifier = Modifier) {
 }
 
 /**
- * V6 welcome: logo on the orange hero, a three-slide illustrated carousel (auto-advances every 4.5 s until the
- * user swipes or taps a dot, then stays put; no motion when the OS asks to reduce it) and a white sheet that
- * overlaps the hero with the entry actions. Static: no loading / empty / error.
+ * V6 welcome: logo on the orange hero, a three-slide illustrated carousel (auto-advances forward in a loop
+ * every 4.5 s until the user swipes or taps a dot, then stays put; no motion when the OS asks to reduce it)
+ * and a white sheet that overlaps the hero with the entry actions. Static: no loading / empty / error.
  */
 @Composable
 internal fun WelcomeScreen(
@@ -140,21 +149,25 @@ internal fun WelcomeScreen(
     val typography = TLifeTheme.typography
     val reduced = rememberReducedMotion()
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(pageCount = { slides.size })
+    val pagerState = rememberPagerState(initialPage = START_PAGE, pageCount = { VIRTUAL_PAGE_COUNT })
+    val currentSlide = pagerState.currentPage % slides.size
     val dragged by pagerState.interactionSource.collectIsDraggedAsState()
     // As in the demo: once the user takes over (swipe or dot tap) autoplay never resumes.
     var userControlled by remember { mutableStateOf(false) }
     LaunchedEffect(dragged) { if (dragged) userControlled = true }
-    LaunchedEffect(pagerState.currentPage, userControlled, reduced) {
+    // Keyed only on the control flags: keying on currentPage would cancel the running scroll mid-slide.
+    LaunchedEffect(userControlled, reduced) {
         if (userControlled || reduced) return@LaunchedEffect
-        delay(AUTO_ADVANCE_MS)
-        pagerState.animateScrollToPage(
-            page = (pagerState.currentPage + 1) % slides.size,
-            animationSpec = TLifeMotion.slide(reduced = false),
-        )
+        while (true) {
+            delay(AUTO_ADVANCE_MS)
+            pagerState.animateScrollToPage(
+                page = pagerState.settledPage + 1,
+                animationSpec = TLifeMotion.slide(reduced = false),
+            )
+        }
     }
     val pageDescription =
-        stringResource(Res.string.welcome_pager_description, pagerState.currentPage + 1, slides.size)
+        stringResource(Res.string.welcome_pager_description, currentSlide + 1, slides.size)
     if (confirmRegisterAgain) {
         RegisterAgainDialog(
             onConfirm = {
@@ -186,35 +199,31 @@ internal fun WelcomeScreen(
                     )
                 }
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
-                    val slide = slides[page]
+                    val slide = slides[page % slides.size]
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         slide.art(Modifier.fillMaxWidth().heightIn(max = 224.dp))
-                        Text(
-                            text = stringResource(slide.title),
-                            style = typography.display.copy(fontSize = 29.sp, lineHeight = 36.sp),
-                            color = colors.onHero,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        Text(
-                            text = stringResource(slide.subtitle),
-                            style = typography.bodyLarge.copy(fontSize = 14.5.sp),
-                            color = colors.onHero.copy(alpha = SUBTITLE_ALPHA),
-                            modifier = Modifier.widthIn(max = 300.dp),
-                        )
+                        // Every page reserves the tallest slide's text so the pager (and the sheet below it)
+                        // keeps one height while sliding, whatever the language, width or font scale.
+                        Box {
+                            slides.forEach { s ->
+                                val hidden = Modifier.alpha(0f).clearAndSetSemantics { }
+                                SlideText(slide = s, modifier = if (s === slide) Modifier else hidden)
+                            }
+                        }
                     }
                 }
                 PagerDots(
                     count = slides.size,
-                    selected = pagerState.currentPage,
+                    selected = currentSlide,
                     description = pageDescription,
                     onSelect = { index ->
                         userControlled = true
                         scope.launch {
                             pagerState.animateScrollToPage(
-                                index,
+                                pagerState.currentPage - currentSlide + index,
                                 animationSpec = TLifeMotion.slide(reduced),
                             )
                         }
@@ -258,6 +267,26 @@ internal fun WelcomeScreen(
 }
 
 private const val SUBTITLE_ALPHA = 0.95f
+
+@Composable
+private fun SlideText(slide: Slide, modifier: Modifier = Modifier) {
+    val colors = TLifeTheme.colors
+    val typography = TLifeTheme.typography
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(slide.title),
+            style = typography.display.copy(fontSize = 29.sp, lineHeight = 36.sp),
+            color = colors.onHero,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(slide.subtitle),
+            style = typography.bodyLarge.copy(fontSize = 14.5.sp),
+            color = colors.onHero.copy(alpha = SUBTITLE_ALPHA),
+            modifier = Modifier.widthIn(max = 300.dp),
+        )
+    }
+}
 
 @Composable
 private fun footerText(versionName: String): String {
