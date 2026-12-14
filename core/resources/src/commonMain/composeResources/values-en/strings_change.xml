@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Change of personal data (V6 26-29) -->
+    <string name="change_title">Change personal data</string>
+    <string name="change_policy_all">All policies</string>
+    <string name="change_policy_label">Select policy</string>
+    <string name="change_policy_all_option">All policies (name, address, mobile, email only)</string>
+    <string name="change_select_items">Choose what you want to change</string>
+    <string name="change_select_footnote">Group insurance (GL / GPA) cannot be changed through the app yet</string>
+    <string name="change_row_name">Name / surname</string>
+    <string name="change_row_name_sub">Customer level • attach the name-change certificate + new ID card</string>
+    <string name="change_row_address">Address</string>
+    <string name="change_row_address_sub">House registration (customer level) / contact address (per policy)</string>
+    <string name="change_row_mobile">Mobile number</string>
+    <string name="change_row_mobile_sub">Customer level • you must register again after the change</string>
+    <string name="change_row_email">Email</string>
+    <string name="change_row_email_sub">Customer level</string>
+    <string name="change_row_refund">Benefit refund method</string>
+    <string name="change_row_refund_sub">OL only • attach the bank book cover page</string>
+    <string name="change_row_consent">Consents</string>
+    <string name="change_row_consent_sub">Revenue Department / electronic policy (OL / IPA)</string>
+
+    <string name="change_item_name">Name / surname</string>
+    <string name="change_item_address_registered">Address (house registration)</string>
+    <string name="change_item_address_contact">Address (contact)</string>
+    <string name="change_item_mobile">Mobile number</string>
+    <string name="change_item_email">Email</string>
+    <string name="change_item_refund">Benefit refund method</string>
+    <string name="change_item_consent">Consents</string>
+    <string name="change_item_unknown">Data change</string>
+
+    <string name="change_status_in_progress">In progress</string>
+    <string name="change_status_completed">Completed</string>
+
+    <string name="change_address_title">Address</string>
+    <string name="change_address_current_title">Current data (from the core system – read only)</string>
+    <string name="change_address_current_registered">House registration address</string>
+    <string name="change_address_current_contact">Contact address</string>
+    <string name="change_field_type">Address type</string>
+    <string name="change_type_registered">House registration</string>
+    <string name="change_type_contact">Contact</string>
+    <string name="change_type_hint">Changed at customer level and applies to all policies</string>
+    <string name="change_field_house_no">House number</string>
+    <string name="change_field_moo">Moo</string>
+    <string name="change_field_soi">Soi</string>
+    <string name="change_field_building">Building / village</string>
+    <string name="change_field_road">Road</string>
+    <string name="change_field_province">Province</string>
+    <string name="change_field_district">District</string>
+    <string name="change_field_subdistrict">Subdistrict</string>
+    <string name="change_field_postal">Postal code</string>
+    <string name="change_field_postal_hint">Filled in automatically, you can edit it</string>
+    <string name="change_field_document">House registration document</string>
+    <string name="change_pick_option">Select</string>
+    <string name="change_doc_hint">Image (JPG, PNG) or PDF, up to 10 MB per file</string>
+    <string name="change_add_file">Attach document</string>
+    <string name="change_err_required">Please fill in this field</string>
+    <string name="change_err_postal">Please enter a 5-digit postal code</string>
+    <string name="change_err_document">Please attach the house registration document</string>
+    <string name="change_action_submit">Confirm the change request</string>
+    <string name="change_pick_title">Choose a file from</string>
+    <string name="change_pick_camera">Take a photo</string>
+    <string name="change_pick_photos">Photo library</string>
+    <string name="change_pick_file">File (PDF or image)</string>
+
+    <string name="change_done_title">Request sent</string>
+    <string name="change_done_received">The company has received your data change request</string>
+    <string name="change_done_sla">We will process it within 7 business days</string>
+    <string name="change_done_row_ref">Request reference</string>
+    <string name="change_done_row_item">Item</string>
+    <string name="change_done_row_policy">Policy</string>
+    <string name="change_done_row_submitted">Submitted on</string>
+    <string name="change_done_row_status">Status</string>
+    <string name="change_done_datetime">%1$s</string>
+    <string name="change_done_email">The acknowledgement letter has been sent to your email</string>
+    <string name="change_done_download">Download the acknowledgement letter</string>
+    <string name="change_done_download_title">The letter is ready to download</string>
+    <string name="change_done_download_note">File saved to your phone (simulated)</string>
+    <string name="change_done_history">View change history</string>
+    <string name="change_done_home">Back to home</string>
+
+    <string name="change_history_title">Data change history</string>
+    <string name="change_history_empty">No data change requests yet</string>
+    <string name="change_history_ref_line">Ref. %1$s • submitted %2$s</string>
+    <string name="change_history_policy_line">Policy: %1$s</string>
+</resources>

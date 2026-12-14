@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_hub_title">ประวัติการทำรายการ</string>
+    <string name="history_hub_claim">ประวัติเคลม</string>
+    <string name="history_hub_change">ประวัติแจ้งเปลี่ยนแปลงข้อมูล</string>
+    <string name="history_hub_pay">ประวัติการชำระเบี้ยงวดต่อ</string>
+    <string name="history_hub_count">%1$d รายการ</string>
+</resources>

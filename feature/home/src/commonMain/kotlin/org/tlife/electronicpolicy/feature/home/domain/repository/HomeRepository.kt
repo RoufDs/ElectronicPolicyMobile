@@ -1,6 +1,7 @@
 package org.tlife.electronicpolicy.feature.home.domain.repository
 
 import org.tlife.electronicpolicy.core.common.result.AppResult
+import org.tlife.electronicpolicy.feature.home.domain.model.HistoryCounts
 import org.tlife.electronicpolicy.feature.home.domain.model.HomeSummary
 import org.tlife.electronicpolicy.feature.home.domain.model.PromoContent
 
@@ -9,4 +10,6 @@ internal interface HomeRepository {
     suspend fun getSummary(): AppResult<HomeSummary>
 
     suspend fun getPromos(): AppResult<List<PromoContent>>
+
+    suspend fun getHistoryCounts(): AppResult<HistoryCounts>
 }

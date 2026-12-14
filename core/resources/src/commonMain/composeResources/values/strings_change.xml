@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Change of personal data (V6 26-29) -->
+    <string name="change_title">เปลี่ยนแปลงข้อมูล</string>
+    <string name="change_policy_all">ทุกกรมธรรม์</string>
+    <string name="change_policy_label">เลือกกรมธรรม์</string>
+    <string name="change_policy_all_option">ทุกกรมธรรม์ (เฉพาะชื่อ ที่อยู่ เบอร์ Email)</string>
+    <string name="change_select_items">เลือกรายการที่ต้องการเปลี่ยนแปลง</string>
+    <string name="change_select_footnote">ประกันกลุ่ม GL / GPA ยังไม่เปิดให้แจ้งเปลี่ยนแปลงข้อมูลผ่าน App</string>
+    <string name="change_row_name">ชื่อ / นามสกุล</string>
+    <string name="change_row_name_sub">ระดับลูกค้า • แนบใบเปลี่ยนชื่อ + บัตรประชาชนใหม่</string>
+    <string name="change_row_address">ที่อยู่</string>
+    <string name="change_row_address_sub">ทะเบียนบ้าน (ระดับลูกค้า) / ที่ติดต่อได้ (รายกรมธรรม์)</string>
+    <string name="change_row_mobile">เบอร์มือถือ</string>
+    <string name="change_row_mobile_sub">ระดับลูกค้า • ต้อง Register ใหม่หลังเปลี่ยน</string>
+    <string name="change_row_email">Email</string>
+    <string name="change_row_email_sub">ระดับลูกค้า</string>
+    <string name="change_row_refund">วิธีรับเงินคืนผลประโยชน์</string>
+    <string name="change_row_refund_sub">เฉพาะ OL • แนบหน้าสมุดบัญชี</string>
+    <string name="change_row_consent">การให้ความยินยอม</string>
+    <string name="change_row_consent_sub">สรรพากร / รับกรมธรรม์อิเล็กทรอนิกส์ (OL / IPA)</string>
+
+    <string name="change_item_name">ชื่อ / นามสกุล</string>
+    <string name="change_item_address_registered">ที่อยู่ (ทะเบียนบ้าน)</string>
+    <string name="change_item_address_contact">ที่อยู่ (ที่ติดต่อได้)</string>
+    <string name="change_item_mobile">เบอร์มือถือ</string>
+    <string name="change_item_email">Email</string>
+    <string name="change_item_refund">วิธีรับเงินคืนผลประโยชน์</string>
+    <string name="change_item_consent">การให้ความยินยอม</string>
+    <string name="change_item_unknown">การเปลี่ยนแปลงข้อมูล</string>
+
+    <string name="change_status_in_progress">อยู่ระหว่างดำเนินการ</string>
+    <string name="change_status_completed">ดำเนินการเรียบร้อย</string>
+
+    <string name="change_address_title">ที่อยู่</string>
+    <string name="change_address_current_title">ข้อมูลเดิม (จากระบบ Core – ดูได้อย่างเดียว)</string>
+    <string name="change_address_current_registered">ที่อยู่ตามทะเบียนบ้าน</string>
+    <string name="change_address_current_contact">ที่อยู่ที่ติดต่อได้</string>
+    <string name="change_field_type">ประเภทที่อยู่</string>
+    <string name="change_type_registered">ตามทะเบียนบ้าน</string>
+    <string name="change_type_contact">ที่ติดต่อได้</string>
+    <string name="change_type_hint">เปลี่ยนในระดับลูกค้า มีผลกับทุกกรมธรรม์</string>
+    <string name="change_field_house_no">บ้านเลขที่</string>
+    <string name="change_field_moo">หมู่ที่</string>
+    <string name="change_field_soi">ซอย</string>
+    <string name="change_field_building">อาคาร / หมู่บ้าน</string>
+    <string name="change_field_road">ถนน</string>
+    <string name="change_field_province">จังหวัด</string>
+    <string name="change_field_district">อำเภอ / เขต</string>
+    <string name="change_field_subdistrict">ตำบล / แขวง</string>
+    <string name="change_field_postal">รหัสไปรษณีย์</string>
+    <string name="change_field_postal_hint">แสดงอัตโนมัติ แก้ไขได้</string>
+    <string name="change_field_document">เอกสารทะเบียนบ้าน</string>
+    <string name="change_pick_option">เลือก</string>
+    <string name="change_doc_hint">รูปภาพ (JPG, PNG) หรือ PDF ขนาดไม่เกิน 10 MB ต่อไฟล์</string>
+    <string name="change_add_file">แนบเอกสาร</string>
+    <string name="change_err_required">กรุณากรอกข้อมูลนี้</string>
+    <string name="change_err_postal">กรุณากรอกรหัสไปรษณีย์ 5 หลัก</string>
+    <string name="change_err_document">กรุณาแนบเอกสารทะเบียนบ้าน</string>
+    <string name="change_action_submit">ยืนยันการแจ้งเปลี่ยนข้อมูล</string>
+    <string name="change_pick_title">เลือกไฟล์จาก</string>
+    <string name="change_pick_camera">ถ่ายภาพ</string>
+    <string name="change_pick_photos">คลังรูปภาพ</string>
+    <string name="change_pick_file">ไฟล์ (PDF หรือรูปภาพ)</string>
+
+    <string name="change_done_title">ยื่นคำขอสำเร็จ</string>
+    <string name="change_done_received">บริษัทได้รับคำขอเปลี่ยนแปลงข้อมูลของท่านแล้ว</string>
+    <string name="change_done_sla">จะดำเนินการภายใน 7 วันทำการ</string>
+    <string name="change_done_row_ref">เลขที่อ้างอิงคำขอ</string>
+    <string name="change_done_row_item">รายการ</string>
+    <string name="change_done_row_policy">กรมธรรม์</string>
+    <string name="change_done_row_submitted">วันเวลาที่ยื่น</string>
+    <string name="change_done_row_status">สถานะ</string>
+    <string name="change_done_datetime">%1$s น.</string>
+    <string name="change_done_email">ส่งหนังสือยืนยันการได้รับคำร้องไปที่ Email ของท่านแล้ว</string>
+    <string name="change_done_download">ดาวน์โหลดหนังสือยืนยันการได้รับคำร้อง</string>
+    <string name="change_done_download_title">หนังสือยืนยันพร้อมดาวน์โหลด</string>
+    <string name="change_done_download_note">บันทึกไฟล์ลงมือถือแล้ว (จำลอง)</string>
+    <string name="change_done_history">ดูประวัติการแจ้งเปลี่ยนแปลง</string>
+    <string name="change_done_home">กลับหน้าแรก</string>
+
+    <string name="change_history_title">ประวัติการแจ้งเปลี่ยนแปลงข้อมูล</string>
+    <string name="change_history_empty">ยังไม่มีประวัติการแจ้งเปลี่ยนแปลง</string>
+    <string name="change_history_ref_line">เลขที่อ้างอิง %1$s • แจ้งวันที่ %2$s</string>
+    <string name="change_history_policy_line">กรมธรรม์: %1$s</string>
+</resources>

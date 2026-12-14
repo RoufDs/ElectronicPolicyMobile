@@ -9,6 +9,7 @@ import org.tlife.electronicpolicy.feature.home.data.remote.HomeApi
 import org.tlife.electronicpolicy.feature.home.data.remote.mock.HomeMockRoutes
 import org.tlife.electronicpolicy.feature.home.data.repository.HomeRepositoryImpl
 import org.tlife.electronicpolicy.feature.home.domain.repository.HomeRepository
+import org.tlife.electronicpolicy.feature.home.domain.usecase.GetHistoryCountsUseCase
 import org.tlife.electronicpolicy.feature.home.domain.usecase.GetHomeSummaryUseCase
 import org.tlife.electronicpolicy.feature.home.domain.usecase.GetPromoContentsUseCase
 import org.tlife.electronicpolicy.feature.home.presentation.DefaultHomeComponentFactory
@@ -24,6 +25,7 @@ val homeModule: Module =
 
         factory { GetHomeSummaryUseCase(get(), get<DispatcherProvider>().io) }
         factory { GetPromoContentsUseCase(get(), get<DispatcherProvider>().io) }
+        factory { GetHistoryCountsUseCase(get(), get<DispatcherProvider>().io) }
 
         factory<HomeComponentFactory> {
             DefaultHomeComponentFactory(
@@ -34,6 +36,7 @@ val homeModule: Module =
                 unreadCount = get(),
                 getSummary = get(),
                 getPromos = get(),
+                getHistoryCounts = get(),
             )
         }
     }

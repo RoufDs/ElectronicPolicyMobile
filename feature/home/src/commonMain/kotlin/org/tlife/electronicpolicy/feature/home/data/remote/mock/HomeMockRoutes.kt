@@ -8,6 +8,7 @@ import org.tlife.electronicpolicy.core.network.mock.MockResponses
 import org.tlife.electronicpolicy.core.network.mock.MockRoute
 import org.tlife.electronicpolicy.feature.home.data.remote.HomeApi
 import org.tlife.electronicpolicy.feature.home.data.remote.dto.DueDto
+import org.tlife.electronicpolicy.feature.home.data.remote.dto.HistoryCountsDto
 import org.tlife.electronicpolicy.feature.home.data.remote.dto.HomeSummaryDto
 import org.tlife.electronicpolicy.feature.home.data.remote.dto.PromoDto
 import org.tlife.electronicpolicy.feature.home.data.remote.dto.PromoListDto
@@ -27,6 +28,10 @@ internal class HomeMockRoutes : MockRoute {
                 MockResponses.success(Json.encodeToJsonElement(PromoListDto.serializer(), PROMOS))
             }
 
+            path.endsWith("/${HomeApi.HISTORY_COUNTS}") -> {
+                MockResponses.success(Json.encodeToJsonElement(HistoryCountsDto.serializer(), HISTORY_COUNTS))
+            }
+
             else -> {
                 null
             }
@@ -34,6 +39,9 @@ internal class HomeMockRoutes : MockRoute {
     }
 
     private companion object {
+        // Matches the demo data of the claim, change and payment mocks (the hub shows what those histories hold).
+        val HISTORY_COUNTS = HistoryCountsDto(claims = 4, changes = 2, payments = 3)
+
         val SUMMARY =
             HomeSummaryDto(
                 firstName = "สมชาย",

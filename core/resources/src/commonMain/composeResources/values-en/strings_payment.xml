@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:payment (V6 30-32), English. -->
+<resources>
+    <string name="pay_list_title">Pay renewal premium</string>
+    <string name="pay_status_unpaid">Unpaid</string>
+    <string name="pay_status_paid">Paid</string>
+    <string name="pay_label_due_date">Payment due date</string>
+    <string name="pay_label_instalment_billed">Instalment billed</string>
+    <string name="pay_label_instalment">Instalment</string>
+    <string name="pay_label_amount">Amount</string>
+    <string name="pay_label_paid_date">Paid on</string>
+    <string name="pay_instalment_value">Year %1$d, instalment %2$d</string>
+    <string name="pay_action_pay">Pay now</string>
+    <string name="pay_action_history">Premium payment history</string>
+    <string name="pay_list_empty">No premium is due</string>
+
+    <string name="pay_qr_title">Pay with QR Code</string>
+    <string name="pay_qr_bill_label">Bill Payment</string>
+    <string name="pay_qr_demo_caption">Sample QR for the demo • cannot be used for a real payment</string>
+    <string name="pay_qr_description">QR Code to pay the premium of policy %1$s</string>
+    <string name="pay_qr_label_payee">Payee</string>
+    <string name="pay_qr_label_ref1">Reference 1</string>
+    <string name="pay_qr_label_ref2">Reference 2</string>
+    <string name="pay_qr_label_expires">QR Code expires</string>
+    <string name="pay_qr_helper">Pay to the company account only • save the QR image and scan it in your banking app</string>
+    <string name="pay_qr_action_save">Save QR image</string>
+    <string name="pay_qr_action_demo_scan">[Demo] Simulate a successful scan</string>
+    <string name="pay_qr_saved_toast">QR image saved to your phone (simulated)</string>
+    <string name="pay_qr_paid_toast">Premium paid (simulated)</string>
+
+    <string name="pay_history_title">Premium payment history</string>
+    <string name="pay_history_empty">No premium payments yet</string>
+    <string name="pay_action_receipt">Receipt (e-Receipt)</string>
+    <string name="pay_receipt_saved">Receipt saved to your phone (simulated)</string>
+</resources>

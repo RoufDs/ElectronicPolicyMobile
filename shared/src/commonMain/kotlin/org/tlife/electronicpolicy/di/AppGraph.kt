@@ -28,10 +28,12 @@ import org.tlife.electronicpolicy.core.resources.LanguageApplier
 import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.core.security.di.securityModule
 import org.tlife.electronicpolicy.feature.auth.di.authModule
+import org.tlife.electronicpolicy.feature.change.di.changeModule
 import org.tlife.electronicpolicy.feature.claim.di.claimModule
 import org.tlife.electronicpolicy.feature.consent.di.consentModule
 import org.tlife.electronicpolicy.feature.home.di.homeModule
 import org.tlife.electronicpolicy.feature.notification.di.notificationModule
+import org.tlife.electronicpolicy.feature.payment.di.paymentModule
 import org.tlife.electronicpolicy.feature.policy.di.policyModule
 import org.tlife.electronicpolicy.main.MainDependencies
 
@@ -51,6 +53,8 @@ fun appModules(config: AppConfig): List<Module> =
                     notification = get(),
                     unreadCount = get(),
                     claim = get(),
+                    change = get(),
+                    payment = get(),
                 )
             }
             single<LanguageStore> { SecureLanguageStore(storage = get()) }
@@ -79,6 +83,8 @@ fun appModules(config: AppConfig): List<Module> =
         notificationModule,
         mediaModule,
         claimModule,
+        changeModule,
+        paymentModule,
     )
 
 /** Called exactly once per process: Application.onCreate on Android, app scope on iOS. */

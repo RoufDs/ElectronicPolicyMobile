@@ -32,12 +32,20 @@ import org.tlife.electronicpolicy.feature.auth.presentation.register.ui.Register
 import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.ui.RegisterDoneContent
 import org.tlife.electronicpolicy.feature.auth.presentation.splash.SplashContent
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.ui.WelcomeContent
+import org.tlife.electronicpolicy.feature.change.presentation.address.ui.ChangeAddressContent
+import org.tlife.electronicpolicy.feature.change.presentation.done.ui.ChangeDoneContent
+import org.tlife.electronicpolicy.feature.change.presentation.history.ui.ChangeHistoryContent
+import org.tlife.electronicpolicy.feature.change.presentation.select.ui.ChangeSelectContent
 import org.tlife.electronicpolicy.feature.claim.presentation.detail.ui.ClaimDetailContent
 import org.tlife.electronicpolicy.feature.claim.presentation.done.ui.ClaimDoneContent
 import org.tlife.electronicpolicy.feature.claim.presentation.history.ui.ClaimHistoryContent
 import org.tlife.electronicpolicy.feature.claim.presentation.select.ui.ClaimSelectContent
 import org.tlife.electronicpolicy.feature.claim.presentation.wizard.ui.ClaimWizardContent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ui.ConsentContent
+import org.tlife.electronicpolicy.feature.home.presentation.hub.ui.HistoryHubContent
+import org.tlife.electronicpolicy.feature.payment.presentation.history.ui.PayHistoryContent
+import org.tlife.electronicpolicy.feature.payment.presentation.list.ui.PayListContent
+import org.tlife.electronicpolicy.feature.payment.presentation.qr.ui.PayQrContent
 import org.tlife.electronicpolicy.feature.policy.presentation.card.ui.PolicyCardContent
 import org.tlife.electronicpolicy.feature.policy.presentation.info.ui.PolicyInfoContent
 import org.tlife.electronicpolicy.main.ui.MainScreen
@@ -105,6 +113,38 @@ fun App(root: RootComponent) {
 
                     is RootComponent.Child.PolicyInfo -> {
                         PolicyInfoContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ChangeSelect -> {
+                        ChangeSelectContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ChangeAddress -> {
+                        ChangeAddressContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ChangeDone -> {
+                        ChangeDoneContent(instance.component)
+                    }
+
+                    is RootComponent.Child.ChangeHistory -> {
+                        ChangeHistoryContent(instance.component)
+                    }
+
+                    is RootComponent.Child.PayList -> {
+                        PayListContent(instance.component)
+                    }
+
+                    is RootComponent.Child.PayQr -> {
+                        PayQrContent(instance.component)
+                    }
+
+                    is RootComponent.Child.PayHistory -> {
+                        PayHistoryContent(instance.component)
+                    }
+
+                    is RootComponent.Child.HistoryHub -> {
+                        HistoryHubContent(instance.component)
                     }
 
                     is RootComponent.Child.ClaimSelect -> {

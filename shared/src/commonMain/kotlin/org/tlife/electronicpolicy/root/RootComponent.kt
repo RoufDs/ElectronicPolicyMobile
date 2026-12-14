@@ -24,11 +24,13 @@ import org.tlife.electronicpolicy.core.lifecycle.session.AppLifecycleObserver
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionManager
 import org.tlife.electronicpolicy.core.lifecycle.session.SessionState
 import org.tlife.electronicpolicy.core.navigation.AuthNav
+import org.tlife.electronicpolicy.core.navigation.ChangeNav
 import org.tlife.electronicpolicy.core.navigation.ClaimNav
 import org.tlife.electronicpolicy.core.navigation.ConsentNav
 import org.tlife.electronicpolicy.core.navigation.Destination
 import org.tlife.electronicpolicy.core.navigation.MainNav
 import org.tlife.electronicpolicy.core.navigation.MainTab
+import org.tlife.electronicpolicy.core.navigation.PayNav
 import org.tlife.electronicpolicy.core.resources.AppLocale
 import org.tlife.electronicpolicy.core.resources.LanguageStore
 import org.tlife.electronicpolicy.feature.auth.presentation.AuthComponentFactory
@@ -39,6 +41,10 @@ import org.tlife.electronicpolicy.feature.auth.presentation.pin.PinSetupComponen
 import org.tlife.electronicpolicy.feature.auth.presentation.register.RegisterComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.registerdone.RegisterDoneComponent
 import org.tlife.electronicpolicy.feature.auth.presentation.welcome.WelcomeComponent
+import org.tlife.electronicpolicy.feature.change.presentation.address.ChangeAddressComponent
+import org.tlife.electronicpolicy.feature.change.presentation.done.ChangeDoneComponent
+import org.tlife.electronicpolicy.feature.change.presentation.history.ChangeHistoryComponent
+import org.tlife.electronicpolicy.feature.change.presentation.select.ChangeSelectComponent
 import org.tlife.electronicpolicy.feature.claim.presentation.detail.ClaimDetailComponent
 import org.tlife.electronicpolicy.feature.claim.presentation.done.ClaimDoneComponent
 import org.tlife.electronicpolicy.feature.claim.presentation.history.ClaimHistoryComponent
@@ -46,6 +52,10 @@ import org.tlife.electronicpolicy.feature.claim.presentation.select.ClaimSelectC
 import org.tlife.electronicpolicy.feature.claim.presentation.wizard.ClaimWizardComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponent
 import org.tlife.electronicpolicy.feature.consent.presentation.consent.ConsentComponentFactory
+import org.tlife.electronicpolicy.feature.home.presentation.hub.HistoryHubComponent
+import org.tlife.electronicpolicy.feature.payment.presentation.history.PayHistoryComponent
+import org.tlife.electronicpolicy.feature.payment.presentation.list.PayListComponent
+import org.tlife.electronicpolicy.feature.payment.presentation.qr.PayQrComponent
 import org.tlife.electronicpolicy.feature.policy.presentation.card.PolicyCardComponent
 import org.tlife.electronicpolicy.feature.policy.presentation.info.PolicyInfoComponent
 import org.tlife.electronicpolicy.main.MainComponent
@@ -155,6 +165,26 @@ class RootComponent internal constructor(
                         navigation.pushNew(Config.ClaimHistory)
                     }
 
+                    Destination.ChangeInfo -> {
+                        navigation.pushNew(Config.ChangeSelect)
+                    }
+
+                    Destination.ChangeHistory -> {
+                        navigation.pushNew(Config.ChangeHistory)
+                    }
+
+                    Destination.Pay -> {
+                        navigation.pushNew(Config.PayList)
+                    }
+
+                    Destination.PayHistory -> {
+                        navigation.pushNew(Config.PayHistory)
+                    }
+
+                    Destination.History -> {
+                        navigation.pushNew(Config.HistoryHub)
+                    }
+
                     else -> {
                         comingSoonState.value = destination
                     }
@@ -189,6 +219,46 @@ class RootComponent internal constructor(
 
             override fun openContact() {
                 comingSoonState.value = Destination.Contact
+            }
+
+            override fun back() = navigation.pop()
+        }
+
+    // Exits of the change-data screens (V6 26-29). The form is replaced by "sent" so Back cannot return to it.
+    private val changeNav =
+        object : ChangeNav {
+            override fun openAddress(policyId: String?) = navigation.pushNew(Config.ChangeAddress(policyId))
+
+            override fun changeSubmitted(refNo: String) = navigation.replaceCurrent(Config.ChangeDone(refNo))
+
+            override fun openHistory() {
+                mainIndex().takeIf { it >= 0 }?.let(navigation::popTo)
+                navigation.pushNew(Config.ChangeHistory)
+            }
+
+            override fun openHome() {
+                mainIndex().takeIf { it >= 0 }?.let(navigation::popTo)
+                mainComponent()?.select(MainTab.Home)
+            }
+
+            // The other change types have no design yet.
+            override fun comingSoon() {
+                comingSoonState.value = Destination.ChangeInfo
+            }
+
+            override fun back() = navigation.pop()
+        }
+
+    // Exits of the premium payment screens (V6 30-32).
+    private val payNav =
+        object : PayNav {
+            override fun openQr(policyNo: String) = navigation.pushNew(Config.PayQr(policyNo))
+
+            override fun openHistory() = navigation.pushNew(Config.PayHistory)
+
+            override fun openHome() {
+                mainIndex().takeIf { it >= 0 }?.let(navigation::popTo)
+                mainComponent()?.select(MainTab.Home)
             }
 
             override fun back() = navigation.pop()
@@ -285,6 +355,8 @@ class RootComponent internal constructor(
 
             Config.Main, is Config.PolicyCard, is Config.PolicyInfo,
             Config.ClaimSelect, is Config.ClaimWizard, is Config.ClaimDone, Config.ClaimHistory, is Config.ClaimDetail,
+            Config.ChangeSelect, is Config.ChangeAddress, is Config.ChangeDone, Config.ChangeHistory,
+            Config.PayList, is Config.PayQr, Config.PayHistory, Config.HistoryHub,
             -> {
                 state == SessionState.Active
             }
@@ -294,7 +366,7 @@ class RootComponent internal constructor(
             }
         }
 
-    @Suppress("CyclomaticComplexMethod") // one branch per screen of the stack
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // one branch per screen of the stack
     private fun child(config: Config, context: ComponentContext): Child =
         when (config) {
             Config.Splash -> {
@@ -339,6 +411,38 @@ class RootComponent internal constructor(
 
             is Config.PolicyInfo -> {
                 Child.PolicyInfo(mainDependencies.policy.info(context, mainNav, config.policyId, config.tab))
+            }
+
+            Config.ChangeSelect -> {
+                Child.ChangeSelect(mainDependencies.change.select(context, changeNav))
+            }
+
+            is Config.ChangeAddress -> {
+                Child.ChangeAddress(mainDependencies.change.address(context, changeNav, config.policyId))
+            }
+
+            is Config.ChangeDone -> {
+                Child.ChangeDone(mainDependencies.change.done(context, changeNav, config.refNo))
+            }
+
+            Config.ChangeHistory -> {
+                Child.ChangeHistory(mainDependencies.change.history(context, changeNav))
+            }
+
+            Config.PayList -> {
+                Child.PayList(mainDependencies.payment.list(context, payNav))
+            }
+
+            is Config.PayQr -> {
+                Child.PayQr(mainDependencies.payment.qr(context, payNav, config.policyNo))
+            }
+
+            Config.PayHistory -> {
+                Child.PayHistory(mainDependencies.payment.history(context, payNav))
+            }
+
+            Config.HistoryHub -> {
+                Child.HistoryHub(mainDependencies.home.historyHub(context, mainNav))
             }
 
             Config.ClaimSelect -> {
@@ -400,6 +504,22 @@ class RootComponent internal constructor(
 
         class PolicyInfo(val component: PolicyInfoComponent) : Child
 
+        class ChangeSelect(val component: ChangeSelectComponent) : Child
+
+        class ChangeAddress(val component: ChangeAddressComponent) : Child
+
+        class ChangeDone(val component: ChangeDoneComponent) : Child
+
+        class ChangeHistory(val component: ChangeHistoryComponent) : Child
+
+        class PayList(val component: PayListComponent) : Child
+
+        class PayQr(val component: PayQrComponent) : Child
+
+        class PayHistory(val component: PayHistoryComponent) : Child
+
+        class HistoryHub(val component: HistoryHubComponent) : Child
+
         class ClaimSelect(val component: ClaimSelectComponent) : Child
 
         class ClaimWizard(val component: ClaimWizardComponent) : Child
@@ -447,6 +567,23 @@ class RootComponent internal constructor(
         @Serializable data class PolicyCard(val policyId: String) : Config
 
         @Serializable data class PolicyInfo(val policyId: String, val tab: Int) : Config
+
+        @Serializable data object ChangeSelect : Config
+
+        /** [policyId] null = the "all policies" choice. */
+        @Serializable data class ChangeAddress(val policyId: String?) : Config
+
+        @Serializable data class ChangeDone(val refNo: String) : Config
+
+        @Serializable data object ChangeHistory : Config
+
+        @Serializable data object PayList : Config
+
+        @Serializable data class PayQr(val policyNo: String) : Config
+
+        @Serializable data object PayHistory : Config
+
+        @Serializable data object HistoryHub : Config
 
         @Serializable data object ClaimSelect : Config
 

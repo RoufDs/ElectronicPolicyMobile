@@ -31,3 +31,7 @@ internal data class PromoListDto(val items: List<PromoDto> = emptyList())
 
 @Serializable
 internal data class PromoDto(val id: String = "", val text: String = "", val tag: String = "")
+
+/** Proposed shape, pending API Core: entry counts of the three histories. */
+@Serializable
+internal data class HistoryCountsDto(val claims: Int = 0, val changes: Int = 0, val payments: Int = 0)

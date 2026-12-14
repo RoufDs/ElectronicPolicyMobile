@@ -111,6 +111,38 @@ interface ClaimNav {
     fun back()
 }
 
+/** Exits of feature:change (V6 26-29). */
+interface ChangeNav {
+    /** The address form; [policyId] null = the "all policies" choice of the select screen. */
+    fun openAddress(policyId: String?)
+
+    /** The request was sent: replaces the form so Back cannot return to a sent request. */
+    fun changeSubmitted(refNo: String)
+
+    /** Change-request history on top of Home. */
+    fun openHistory()
+
+    fun openHome()
+
+    /** A change type whose form is not built yet: shows the coming-soon dialog. */
+    fun comingSoon()
+
+    fun back()
+}
+
+/** Exits of feature:payment (V6 30-32). */
+interface PayNav {
+    /** The Bill Payment QR of one policy's due instalment. */
+    fun openQr(policyNo: String)
+
+    /** Payment history on top of Home. */
+    fun openHistory()
+
+    fun openHome()
+
+    fun back()
+}
+
 /**
  * Number of unread notifications, provided by feature:notification and read by Home and the tab bar,
  * so those never import the notification feature.

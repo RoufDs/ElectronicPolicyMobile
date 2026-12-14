@@ -35,6 +35,8 @@ kotlin {
             implementation(project(":feature:policy"))
             implementation(project(":feature:notification"))
             implementation(project(":feature:claim"))
+            implementation(project(":feature:change"))
+            implementation(project(":feature:payment"))
 
             implementation(libs.koin.core)
             implementation(libs.decompose)
